@@ -37,6 +37,14 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .row>div:first-child{width:96px;flex:none}
 .row>div:last-child{flex:1}
 .len{text-align:right;font-size:12px;color:var(--sub);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button.chip{font-size:15px;font-weight:600;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);box-shadow:none}
+button.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{flex:1}
+button.addbtn{font-size:15px;padding:10px 16px;background:var(--pt2);color:var(--ink);box-shadow:none;flex:none}
+.picked{font-size:14px;color:var(--sub);margin-top:10px}
+.picked b{color:var(--pt)}
 .err{color:var(--pt);font-size:14px;font-weight:600;min-height:21px;margin-top:8px}
 .nav{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:26px 18px 18px}
 .nav div{max-width:560px;margin:0 auto;display:flex;gap:10px}
@@ -68,7 +76,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1.5px soli
       <ul class="rules">
         <li>정답은 없어요. 있었던 일을 <b>구체적으로</b> 써 주세요.</li>
         <li>"열심히 했다"보다 <b>언제, 무엇을, 어떻게</b> 했는지가 좋아요.</li>
-        <li>질문은 6개, 10분쯤 걸려요.</li>
+        <li>질문은 7개, 10분쯤 걸려요.</li>
       </ul>
     </section>
 
@@ -81,8 +89,24 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1.5px soli
       </div>
     </section>
 
-    <section class="step">
+    <section class="step" id="kwStep">
       <span class="q-no">질문 1</span>
+      <div class="emoji">🔖</div>
+      <h2><mark>나를 표현하는 단어</mark>를 골라 주세요</h2>
+      <p class="help">아래에서 골라도 되고, 직접 써서 추가해도 돼요. 1개에서 3개까지 고를 수 있어요.</p>
+      <div class="chips" id="chips" role="group" aria-label="나를 표현하는 단어"></div>
+      <div class="add">
+        <input id="kwIn" type="text" maxlength="10" autocomplete="off" placeholder="직접 쓰기 (예: 운동을 좋아하는)" aria-label="나를 표현하는 단어 직접 쓰기">
+        <button type="button" class="addbtn" id="kwAdd">추가</button>
+      </div>
+      <div class="picked" id="picked"></div>
+      <label for="kwWhy">왜 그 단어를 골랐나요?</label>
+      <div class="ex"><b>예시</b> '꼼꼼한'을 고른 이유: 모둠 과제를 낼 때 빠진 것이 없는지 마지막에 꼭 다시 확인하기 때문이다.</div>
+      <textarea id="kwWhy" maxlength="300" style="min-height:100px" data-req data-min="10"></textarea><div class="len"></div>
+    </section>
+
+    <section class="step">
+      <span class="q-no">질문 2</span>
       <div class="emoji">🧹</div>
       <h2>올해 우리 반에서 <mark>맡은 일</mark>은 무엇이었나요?</h2>
       <p class="help">1인 1역, 청소 구역, 모둠 역할, 학급 임원, 뜨락제 준비 등 무엇이든 좋아요. 그 일을 어떻게 했는지도 써 주세요.</p>
@@ -91,7 +115,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1.5px soli
     </section>
 
     <section class="step">
-      <span class="q-no">질문 2</span>
+      <span class="q-no">질문 3</span>
       <div class="emoji">🔥</div>
       <h2>올해 <mark>가장 열심히 한 일</mark> 한 가지를 골라 주세요</h2>
       <p class="help">공부, 행사, 동아리, 운동, 친구 돕기 모두 좋아요. 그때 내가 실제로 한 행동을 써 주세요.</p>
@@ -100,7 +124,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1.5px soli
     </section>
 
     <section class="step">
-      <span class="q-no">질문 3</span>
+      <span class="q-no">질문 4</span>
       <div class="emoji">🌱</div>
       <h2><mark>3월의 나</mark>와 지금의 나, 무엇이 달라졌나요?</h2>
       <p class="help">습관, 태도, 친구 관계, 공부 방법 중에서 달라진 점을 써 주세요.</p>
@@ -109,7 +133,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1.5px soli
     </section>
 
     <section class="step">
-      <span class="q-no">질문 4</span>
+      <span class="q-no">질문 5</span>
       <div class="emoji">💛</div>
       <h2>우리 반에서 <mark>고마웠던 친구</mark>를 알려 주세요</h2>
       <p class="help">어떤 일이 있었는지 꼭 함께 써 주세요. 친구에게는 보여 주지 않아요.</p>
@@ -120,7 +144,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1.5px soli
     </section>
 
     <section class="step">
-      <span class="q-no">질문 5</span>
+      <span class="q-no">질문 6</span>
       <div class="emoji">🎯</div>
       <h2>요즘 <mark>꾸준히 하는 것</mark>, 앞으로 잘하고 싶은 것은?</h2>
       <p class="help">취미, 운동, 독서, 관심 있는 분야나 꿈을 자유롭게 써 주세요.</p>
@@ -129,7 +153,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1.5px soli
     </section>
 
     <section class="step">
-      <span class="q-no">질문 6 · 선택</span>
+      <span class="q-no">질문 7 · 선택</span>
       <div class="emoji">✉️</div>
       <h2>선생님께 <mark>하고 싶은 말</mark>이 있나요?</h2>
       <p class="help">선생님이 꼭 알았으면 하는 나의 모습, 올해 좋았던 점이나 아쉬웠던 점을 써 주세요. 비워 두어도 됩니다.</p>
@@ -172,6 +196,48 @@ const last = steps.length - 1;
 let cur = 0, sending = false;
 if (!FIREBASE_CONFIG) $("#pv").hidden = false;
 
+// ── 나를 표현하는 단어
+const KW = ["성실한","다정한","꼼꼼한","활발한","차분한","호기심 많은","책임감 있는","유머 있는",
+            "배려하는","끈기 있는","솔직한","긍정적인","창의적인","도전하는","잘 들어 주는","부지런한"];
+const MAXKW = 3;
+const picked = [];
+function showPicked() {
+  const el = $("#picked");
+  el.textContent = "";
+  if (!picked.length) { el.textContent = "아직 고른 단어가 없어요."; return; }
+  const b = document.createElement("b"); b.textContent = picked.join(", ");
+  el.append("고른 단어(" + picked.length + "/" + MAXKW + "): ", b);
+}
+function toggle(btn, word) {
+  const i = picked.indexOf(word);
+  if (i >= 0) { picked.splice(i, 1); btn.setAttribute("aria-pressed", "false"); }
+  else {
+    if (picked.length >= MAXKW) { $("#err").textContent = "단어는 " + MAXKW + "개까지 고를 수 있어요. 바꾸려면 먼저 하나를 눌러 빼 주세요."; return; }
+    picked.push(word); btn.setAttribute("aria-pressed", "true");
+  }
+  $("#err").textContent = ""; showPicked();
+}
+function addChip(word, select) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = word; b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => toggle(b, word));
+  $("#chips").append(b);
+  if (select) toggle(b, word);
+}
+KW.forEach(w => addChip(w, false));
+function addCustom() {
+  const w = $("#kwIn").value.trim().replace(/\s+/g, " ");
+  if (!w) { $("#kwIn").focus(); return; }
+  const exist = [...$("#chips").children].find(c => c.textContent === w);
+  if (exist) { if (exist.getAttribute("aria-pressed") !== "true") toggle(exist, w); }
+  else if (picked.length >= MAXKW) { $("#err").textContent = "단어는 " + MAXKW + "개까지 고를 수 있어요. 바꾸려면 먼저 하나를 눌러 빼 주세요."; return; }
+  else addChip(w, true);
+  $("#kwIn").value = "";
+}
+$("#kwAdd").addEventListener("click", addCustom);
+$("#kwIn").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addCustom(); } });
+showPicked();
+
 document.querySelectorAll("textarea").forEach(t => {
   const out = t.nextElementSibling;
   const show = () => { if (out && out.classList.contains("len")) out.textContent = t.value.length + " / " + t.maxLength; };
@@ -192,6 +258,7 @@ function render() {
 }
 
 function check() {
+  if (steps[cur].id === "kwStep" && !picked.length) { $("#kwIn").focus(); return "나를 표현하는 단어를 1개 이상 골라 주세요."; }
   for (const el of steps[cur].querySelectorAll("[data-req]")) {
     const v = el.value.trim(), min = +el.dataset.min || 1;
     if (v.length < min) {
@@ -206,7 +273,8 @@ function check() {
 
 function collect() {
   const v = id => $("#" + id).value.trim();
-  return { cls: 4, no: Number(v("no")), name: v("name"), role: v("q1"), effort: v("q2"), change: v("q3"),
+  return { cls: 4, no: Number(v("no")), name: v("name"),
+           keywords: picked.join(", "), keywordsWhy: v("kwWhy"), role: v("q1"), effort: v("q2"), change: v("q3"),
            friend1: v("f1"), friend1Why: v("f1r"), friend2: v("f2"), friend2Why: v("f2r"),
            habit: v("q5a"), goal: v("q5b"), toTeacher: v("q6") };
 }
