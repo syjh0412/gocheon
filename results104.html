@@ -108,8 +108,8 @@ const FIREBASE_CONFIG = {
   appId: "1:323755915209:web:f0d3554389aadf32e25a18"
 };
 const COLLECTION = "survey104";
-// 우리 반 번호 (18번은 전학으로 제외). 학생 이름은 공개 파일에 넣지 않음.
-const EXPECT = Array.from({ length: 27 }, (_, i) => i + 1).filter(n => n !== 18);
+// 우리 반 번호 (18번은 전학 감, 28번은 전입). 학생 이름은 공개 파일에 넣지 않음.
+const EXPECT = Array.from({ length: 28 }, (_, i) => i + 1).filter(n => n !== 18);
 
 const FIELDS = [
   ["keywordsWhy", "나를 표현하는 단어를 고른 이유"],
