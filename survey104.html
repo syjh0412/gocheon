@@ -58,6 +58,10 @@ ul.rules{margin:14px 0 0;padding:0;list-style:none}
 ul.rules li{padding:9px 0 9px 30px;position:relative;border-top:1px dashed var(--line);font-size:15px}
 ul.rules li:before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:800}
 .note{font-size:13px;color:var(--sub);margin-top:14px}
+.tline{text-align:center;margin:22px 0 0}
+a.tlink{display:inline-block;font-size:14px;font-weight:600;color:var(--sub);text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:7px 16px;background:var(--card)}
+a.tlink:hover{color:var(--ink);border-color:var(--ink)}
+a.tlink:focus-visible{outline:3px solid var(--pt2);outline-offset:2px}
 .preview{background:#2A2622;color:#FFE9A8;font-size:13px;text-align:center;padding:7px 10px}
 .done h1{margin-top:6px}
 pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:14px;max-height:240px;overflow:auto}
@@ -173,6 +177,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1.5px soli
     <div class="err" id="err" role="alert"></div>
   </div>
   <p class="note">답한 내용은 담임 선생님만 확인하며, 생활기록부를 쓰는 데 참고합니다.</p>
+  <p class="tline"><a class="tlink" href="results104.html">🔒 응답 보기 (교사용)</a></p>
 </div>
 <div class="nav" id="nav"><div><button id="prev" type="button">이전</button><button id="next" type="button">시작하기</button></div></div>
 
