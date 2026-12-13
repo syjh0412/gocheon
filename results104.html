@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>1학년 4반 설문 응답 보기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#FBF6EC;--card:#FFFDF8;--ink:#2A2622;--sub:#7A7066;--line:#E9DFCD;--pt:#E8573A;--pt2:#FFD86B;--ok:#2E7D5B;--okbg:#E3F2EA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:22px 18px 60px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--sub);font-size:14px;margin:0 0 18px}
+.card{background:var(--card);border:1.5px solid var(--ink);border-radius:18px;padding:20px;box-shadow:5px 5px 0 var(--ink)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;outline:none}
+input:focus,select:focus{border-color:var(--ink)}
+#login{max-width:420px}
+#login input{width:100%}
+button{font:inherit;font-weight:700;font-size:15px;border-radius:12px;padding:10px 16px;border:1.5px solid var(--ink);cursor:pointer;background:var(--card);color:var(--ink)}
+button.main{background:var(--pt);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--pt2);outline-offset:2px}
+.msg{color:var(--pt);font-size:14px;font-weight:600;min-height:21px;margin-top:10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar .grow{flex:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat .k{font-size:13px;color:var(--sub)}
+.stat .v{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .v small{font-size:15px;color:var(--sub);font-weight:600}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.num{font-size:13px;font-weight:700;min-width:30px;text-align:center;padding:3px 6px;border-radius:8px;font-variant-numeric:tabular-nums}
+.num.done{background:var(--okbg);color:var(--ok)}
+.num.miss{background:#FBE3DC;color:var(--pt)}
+.num.dup{background:var(--pt2);color:var(--ink)}
+.live{font-size:13px;color:var(--ok);font-weight:600}
+.live:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+details{background:var(--card);border:1.5px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+details[open]{border-color:var(--ink)}
+summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+summary::-webkit-details-marker{display:none}
+.no{font-weight:800;font-size:15px;background:var(--ink);color:var(--bg);border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.nm{font-weight:700;font-size:17px}
+.tm{color:var(--sub);font-size:13px;margin-left:auto}
+.kw{display:flex;gap:6px;flex-wrap:wrap}
+.kw span{font-size:13px;font-weight:600;background:#FFF4D6;border-radius:999px;padding:2px 10px}
+.flag{font-size:12px;font-weight:700;background:var(--pt2);border-radius:6px;padding:2px 7px}
+.new{font-size:12px;font-weight:700;color:#fff;background:var(--pt);border-radius:6px;padding:2px 7px}
+.body{padding:2px 16px 16px;display:grid;gap:12px}
+.qa .q{font-size:13px;font-weight:700;color:var(--pt)}
+.qa .a{white-space:pre-wrap;word-break:break-word;font-size:15px}
+.qa .a.empty{color:var(--sub)}
+.empty-all{text-align:center;color:var(--sub);padding:40px 0}
+.note{font-size:13px;color:var(--sub);margin-top:18px}
+@media (max-width:600px){.tm{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>1학년 4반 한 해 돌아보기 · 응답 보기</h1>
+  <p class="sub">담임 선생님 전용 화면입니다. 교사 계정으로 로그인해야 응답이 보입니다.</p>
+
+  <form class="card" id="login" autocomplete="on">
+    <label for="em">교사 계정 이메일</label>
+    <input id="em" type="email" autocomplete="username" value="teacher@gocheon.school" required>
+    <label for="pw">비밀번호</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div style="margin-top:16px"><button class="main" type="submit" id="loginBtn">로그인</button></div>
+    <div class="msg" id="loginMsg" role="alert"></div>
+  </form>
+
+  <div id="app" hidden>
+    <div class="bar">
+      <span class="live" id="live">실시간으로 새 응답이 반영됩니다</span>
+      <span class="grow"></span>
+      <select id="sort" aria-label="정렬">
+        <option value="no">번호순</option>
+        <option value="time">최근 제출순</option>
+      </select>
+      <button type="button" id="openAll">모두 펼치기</button>
+      <button type="button" class="main" id="csv">엑셀로 내려받기</button>
+      <button type="button" id="logout">로그아웃</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">제출</div><div class="v" id="cntDone">0<small> / 0명</small></div></div>
+      <div class="stat"><div class="k">제출한 번호</div><div class="nums" id="doneNums"></div></div>
+      <div class="stat"><div class="k">아직 안 낸 번호</div><div class="nums" id="missNums"></div></div>
+    </div>
+
+    <div id="list"></div>
+    <p class="note">같은 번호로 두 번 이상 낸 경우 노란 표시가 붙습니다. 응답은 이 화면에서 지울 수 없습니다(지우려면 Firebase 콘솔에서). 엑셀 파일에는 학생 개인 의견이 담기므로 보관에 유의해 주세요.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBmZriQ9JltxcsfYVAv8Fu3Vn3hnXSw7io",
+  authDomain: "seoulland-9a6f8.firebaseapp.com",
+  projectId: "seoulland-9a6f8",
+  storageBucket: "seoulland-9a6f8.firebasestorage.app",
+  messagingSenderId: "323755915209",
+  appId: "1:323755915209:web:f0d3554389aadf32e25a18"
+};
+const COLLECTION = "survey104";
+// 우리 반 번호 (18번은 전학으로 제외). 학생 이름은 공개 파일에 넣지 않음.
+const EXPECT = Array.from({ length: 27 }, (_, i) => i + 1).filter(n => n !== 18);
+
+const FIELDS = [
+  ["keywordsWhy", "나를 표현하는 단어를 고른 이유"],
+  ["role", "올해 맡은 일"],
+  ["effort", "가장 열심히 한 일"],
+  ["change", "3월과 달라진 점"],
+  ["friend1", "고마웠던 친구 1", "friend1Why"],
+  ["friend2", "고마웠던 친구 2", "friend2Why"],
+  ["habit", "꾸준히 하는 것"],
+  ["goal", "잘하고 싶은 것"],
+  ["toTeacher", "선생님께 하고 싶은 말"]
+];
+
+const $ = s => document.querySelector(s);
+let rows = [], seen = null, unsub = null;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmt = d => d ? d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "시각 정보 없음";
+
+function render() {
+  const byNo = {};
+  rows.forEach(r => { (byNo[r.no] = byNo[r.no] || []).push(r); });
+  const doneSet = new Set(rows.map(r => r.no));
+  $("#cntDone").textContent = "";
+  $("#cntDone").append(String(EXPECT.filter(n => doneSet.has(n)).length), el("small", null, " / " + EXPECT.length + "명"));
+  const dn = $("#doneNums"), mn = $("#missNums"); dn.textContent = ""; mn.textContent = "";
+  [...doneSet].sort((a, b) => a - b).forEach(n => dn.append(el("span", "num " + (byNo[n].length > 1 ? "dup" : "done"), String(n))));
+  const miss = EXPECT.filter(n => !doneSet.has(n));
+  miss.forEach(n => mn.append(el("span", "num miss", String(n))));
+  if (!miss.length) mn.append(el("span", "live", "모두 제출했어요"));
+  if (!doneSet.size) dn.append(el("span", null, "-"));
+
+  const list = $("#list");
+  const open = new Set([...list.querySelectorAll("details[open]")].map(d => d.dataset.id));
+  list.textContent = "";
+  if (!rows.length) { list.append(el("div", "empty-all", "아직 들어온 응답이 없습니다.")); return; }
+  const sorted = [...rows].sort($("#sort").value === "time"
+    ? (a, b) => (b.time || 0) - (a.time || 0)
+    : (a, b) => a.no - b.no || (a.time || 0) - (b.time || 0));
+  sorted.forEach(r => {
+    const d = el("details"); d.dataset.id = r.id; if (open.has(r.id)) d.open = true;
+    const s = el("summary");
+    s.append(el("span", "no", String(r.no)), el("span", "nm", r.name || "(이름 없음)"));
+    const kw = el("span", "kw");
+    String(r.keywords || "").split(",").map(x => x.trim()).filter(Boolean).forEach(w => kw.append(el("span", null, w)));
+    s.append(kw);
+    if (byNo[r.no].length > 1) s.append(el("span", "flag", "중복 제출"));
+    if (r.isNew) s.append(el("span", "new", "새 응답"));
+    s.append(el("span", "tm", fmt(r.time)));
+    d.append(s);
+    const body = el("div", "body");
+    FIELDS.forEach(([k, label, why]) => {
+      const qa = el("div", "qa"); qa.append(el("div", "q", label));
+      let v = String(r[k] || "").trim();
+      if (why && v) v = v + " — " + String(r[why] || "").trim();
+      qa.append(el("div", "a" + (v ? "" : " empty"), v || "(비어 있음)"));
+      body.append(qa);
+    });
+    d.append(body); list.append(d);
+  });
+}
+
+function start() {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const auth = firebase.auth();
+  auth.onAuthStateChanged(u => {
+    if (unsub) { unsub(); unsub = null; }
+    if (!u) { $("#login").hidden = false; $("#app").hidden = true; rows = []; seen = null; return; }
+    $("#login").hidden = true; $("#app").hidden = false;
+    unsub = firebase.firestore().collection(COLLECTION).onSnapshot(snap => {
+      const firstLoad = seen === null; if (firstLoad) seen = new Set();
+      rows = snap.docs.map(doc => {
+        const x = doc.data();
+        const isNew = !firstLoad && !seen.has(doc.id);
+        seen.add(doc.id);
+        const prev = rows.find(r => r.id === doc.id);
+        return Object.assign({}, x, { id: doc.id, no: Number(x.no) || 0, time: x.ts && x.ts.toDate ? x.ts.toDate() : null, isNew: isNew || (prev ? prev.isNew : false) });
+      });
+      $("#live").textContent = "실시간으로 새 응답이 반영됩니다";
+      render();
+    }, err => {
+      $("#live").textContent = "응답을 불러오지 못했습니다: " + (err.code === "permission-denied" ? "이 계정에는 읽기 권한이 없습니다." : err.message);
+    });
+  });
+  $("#login").addEventListener("submit", async e => {
+    e.preventDefault();
+    $("#loginMsg").textContent = ""; $("#loginBtn").disabled = true;
+    try { await auth.signInWithEmailAndPassword($("#em").value.trim(), $("#pw").value); $("#pw").value = ""; }
+    catch (err) {
+      const m = { "auth/invalid-credential": "이메일 또는 비밀번호가 맞지 않습니다.", "auth/wrong-password": "비밀번호가 맞지 않습니다.",
+                  "auth/user-not-found": "등록되지 않은 계정입니다.", "auth/too-many-requests": "시도가 너무 많습니다. 잠시 후 다시 해 주세요.",
+                  "auth/network-request-failed": "인터넷 연결을 확인해 주세요." };
+      $("#loginMsg").textContent = m[err.code] || ("로그인하지 못했습니다 (" + err.code + ")");
+    }
+    $("#loginBtn").disabled = false;
+  });
+  $("#logout").addEventListener("click", () => auth.signOut());
+}
+
+$("#sort").addEventListener("change", render);
+$("#openAll").addEventListener("click", () => {
+  const ds = [...document.querySelectorAll("#list details")]; const allOpen = ds.every(d => d.open);
+  ds.forEach(d => d.open = !allOpen); $("#openAll").textContent = allOpen ? "모두 펼치기" : "모두 접기";
+});
+$("#csv").addEventListener("click", () => {
+  const head = ["번호","이름","제출 시각","나를 표현하는 단어","고른 이유","맡은 일","가장 열심히 한 일","달라진 점",
+                "고마운 친구1","친구1 이유","고마운 친구2","친구2 이유","꾸준히 하는 것","잘하고 싶은 것","선생님께"];
+  const cell = v => { let s = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const body = [...rows].sort((a, b) => a.no - b.no).map(r => [r.no, r.name, r.time ? r.time.toLocaleString("ko-KR") : "", r.keywords, r.keywordsWhy,
+    r.role, r.effort, r.change, r.friend1, r.friend1Why, r.friend2, r.friend2Why, r.habit, r.goal, r.toTeacher].map(cell).join(","));
+  const blob = new Blob(["﻿" + [head.map(cell).join(",")].concat(body).join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "1학년 4반 한 해 돌아보기 응답.csv"; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+if (window.firebase) start();
+else { $("#loginMsg").textContent = "프로그램을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요."; $("#loginBtn").disabled = true; }
+</script>
+</body>
+</html>
