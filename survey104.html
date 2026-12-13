@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1학년 4반 한 해 돌아보기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#FBF6EC;--card:#FFFDF8;--ink:#2A2622;--sub:#7A7066;--line:#E9DFCD;--pt:#E8573A;--pt2:#FFD86B;--ok:#2E7D5B}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 120px;min-height:100%}
+.top{display:flex;align-items:center;gap:10px;margin:6px 0 18px}
+.badge{background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;padding:5px 11px;border-radius:999px;letter-spacing:.02em}
+.bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--pt);border-radius:99px;transition:width .35s ease}
+.cnt{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+.card{background:var(--card);border:1.5px solid var(--ink);border-radius:22px;padding:26px 22px 24px;box-shadow:6px 6px 0 var(--ink)}
+.step{display:none}
+.step.on{display:block;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.step.on{animation:none}.bar i{transition:none}}
+.emoji{font-size:40px;line-height:1;margin-bottom:10px}
+.q-no{display:inline-block;font-size:13px;font-weight:700;color:var(--pt);margin-bottom:4px}
+h1{font-size:27px;line-height:1.3;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:21px;line-height:1.4;margin:0 0 8px;letter-spacing:-.02em}
+h2 mark,h1 mark{background:linear-gradient(transparent 58%,var(--pt2) 58%);color:inherit;padding:0 2px}
+p.help{margin:0 0 16px;color:var(--sub);font-size:15px}
+.ex{background:#FFF4D6;border-radius:12px;padding:10px 13px;font-size:14px;color:#5E5137;margin:0 0 14px}
+.ex b{color:var(--ink)}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;transition:border-color .15s}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--ink)}
+.row{display:flex;gap:10px}
+.row>div:first-child{width:96px;flex:none}
+.row>div:last-child{flex:1}
+.len{text-align:right;font-size:12px;color:var(--sub);margin-top:4px}
+.err{color:var(--pt);font-size:14px;font-weight:600;min-height:21px;margin-top:8px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:26px 18px 18px}
+.nav div{max-width:560px;margin:0 auto;display:flex;gap:10px}
+button{font:inherit;font-weight:700;font-size:17px;border-radius:16px;padding:15px 18px;border:1.5px solid var(--ink);cursor:pointer}
+#prev{background:var(--card);color:var(--ink);flex:none;width:92px}
+#next{background:var(--pt);color:#fff;flex:1;box-shadow:3px 3px 0 var(--ink)}
+#next:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pt2);outline-offset:2px}
+ul.rules{margin:14px 0 0;padding:0;list-style:none}
+ul.rules li{padding:9px 0 9px 30px;position:relative;border-top:1px dashed var(--line);font-size:15px}
+ul.rules li:before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:800}
+.note{font-size:13px;color:var(--sub);margin-top:14px}
+.preview{background:#2A2622;color:#FFE9A8;font-size:13px;text-align:center;padding:7px 10px}
+.done h1{margin-top:6px}
+pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:14px;max-height:240px;overflow:auto}
+</style>
+</head>
+<body>
+<div class="preview" id="pv" hidden>미리보기 화면입니다. 지금은 답이 저장되지 않습니다.</div>
+<div class="wrap">
+  <div class="top"><span class="badge">1학년 4반</span><div class="bar"><i id="bar"></i></div><span class="cnt" id="cnt"></span></div>
+  <div class="card" id="card">
+
+    <section class="step on" data-free>
+      <div class="emoji">📒</div>
+      <h1>우리 반 <mark>한 해 돌아보기</mark></h1>
+      <p class="help">2026년을 1학년 4반에서 어떻게 보냈는지 들려주세요. 담임 선생님이 여러분의 생활기록부를 쓸 때 참고합니다.</p>
+      <ul class="rules">
+        <li>정답은 없어요. 있었던 일을 <b>구체적으로</b> 써 주세요.</li>
+        <li>"열심히 했다"보다 <b>언제, 무엇을, 어떻게</b> 했는지가 좋아요.</li>
+        <li>질문은 6개, 10분쯤 걸려요.</li>
+      </ul>
+    </section>
+
+    <section class="step">
+      <span class="q-no">먼저</span>
+      <h2>누구인지 알려 주세요</h2>
+      <div class="row">
+        <div><label for="no">번호</label><input id="no" type="number" inputmode="numeric" min="1" max="40" placeholder="예: 7" data-req></div>
+        <div><label for="name">이름</label><input id="name" type="text" autocomplete="off" placeholder="이름" data-req></div>
+      </div>
+    </section>
+
+    <section class="step">
+      <span class="q-no">질문 1</span>
+      <div class="emoji">🧹</div>
+      <h2>올해 우리 반에서 <mark>맡은 일</mark>은 무엇이었나요?</h2>
+      <p class="help">1인 1역, 청소 구역, 모둠 역할, 학급 임원, 뜨락제 준비 등 무엇이든 좋아요. 그 일을 어떻게 했는지도 써 주세요.</p>
+      <div class="ex"><b>예시</b> 칠판 정리를 맡아서 쉬는 시간마다 지우고, 금요일에는 지우개도 털었다.</div>
+      <textarea id="q1" maxlength="400" data-req data-min="15" aria-label="맡은 일"></textarea><div class="len"></div>
+    </section>
+
+    <section class="step">
+      <span class="q-no">질문 2</span>
+      <div class="emoji">🔥</div>
+      <h2>올해 <mark>가장 열심히 한 일</mark> 한 가지를 골라 주세요</h2>
+      <p class="help">공부, 행사, 동아리, 운동, 친구 돕기 모두 좋아요. 그때 내가 실제로 한 행동을 써 주세요.</p>
+      <div class="ex"><b>예시</b> 방탈출 부스 문제를 만들려고 3일 동안 점심시간에 남아서 친구 둘과 암호 카드를 만들었다.</div>
+      <textarea id="q2" maxlength="400" data-req data-min="15" aria-label="가장 열심히 한 일"></textarea><div class="len"></div>
+    </section>
+
+    <section class="step">
+      <span class="q-no">질문 3</span>
+      <div class="emoji">🌱</div>
+      <h2><mark>3월의 나</mark>와 지금의 나, 무엇이 달라졌나요?</h2>
+      <p class="help">습관, 태도, 친구 관계, 공부 방법 중에서 달라진 점을 써 주세요.</p>
+      <div class="ex"><b>예시</b> 3월에는 발표가 무서워서 손을 안 들었는데, 요즘은 모둠 발표를 내가 먼저 하겠다고 한다.</div>
+      <textarea id="q3" maxlength="400" data-req data-min="15" aria-label="달라진 점"></textarea><div class="len"></div>
+    </section>
+
+    <section class="step">
+      <span class="q-no">질문 4</span>
+      <div class="emoji">💛</div>
+      <h2>우리 반에서 <mark>고마웠던 친구</mark>를 알려 주세요</h2>
+      <p class="help">어떤 일이 있었는지 꼭 함께 써 주세요. 친구에게는 보여 주지 않아요.</p>
+      <label for="f1">첫 번째 친구 이름</label><input id="f1" type="text" autocomplete="off" data-req>
+      <label for="f1r">무슨 일이 있었나요?</label><textarea id="f1r" maxlength="300" style="min-height:84px" data-req data-min="10"></textarea><div class="len"></div>
+      <label for="f2">두 번째 친구 이름 <span style="font-weight:400;color:var(--sub)">(선택)</span></label><input id="f2" type="text" autocomplete="off">
+      <label for="f2r">무슨 일이 있었나요?</label><textarea id="f2r" maxlength="300" style="min-height:84px"></textarea><div class="len"></div>
+    </section>
+
+    <section class="step">
+      <span class="q-no">질문 5</span>
+      <div class="emoji">🎯</div>
+      <h2>요즘 <mark>꾸준히 하는 것</mark>, 앞으로 잘하고 싶은 것은?</h2>
+      <p class="help">취미, 운동, 독서, 관심 있는 분야나 꿈을 자유롭게 써 주세요.</p>
+      <label for="q5a">꾸준히 하고 있는 것</label><textarea id="q5a" maxlength="300" style="min-height:84px" data-req data-min="5"></textarea><div class="len"></div>
+      <label for="q5b">앞으로 잘하고 싶은 것</label><textarea id="q5b" maxlength="300" style="min-height:84px" data-req data-min="5"></textarea><div class="len"></div>
+    </section>
+
+    <section class="step">
+      <span class="q-no">질문 6 · 선택</span>
+      <div class="emoji">✉️</div>
+      <h2>선생님께 <mark>하고 싶은 말</mark>이 있나요?</h2>
+      <p class="help">선생님이 꼭 알았으면 하는 나의 모습, 올해 좋았던 점이나 아쉬웠던 점을 써 주세요. 비워 두어도 됩니다.</p>
+      <textarea id="q6" maxlength="400" aria-label="선생님께 하고 싶은 말"></textarea><div class="len"></div>
+    </section>
+
+    <section class="step done" data-free id="done">
+      <div class="emoji">🎉</div>
+      <h1 id="doneT">제출했어요!</h1>
+      <p class="help" id="doneP">한 해 동안 수고 많았어요. 이제 창을 닫아도 됩니다.</p>
+      <div id="fallback" hidden>
+        <p class="help">아래 내용을 길게 눌러 복사한 뒤 선생님께 보내 주세요.</p>
+        <pre id="dump"></pre>
+      </div>
+    </section>
+
+    <div class="err" id="err" role="alert"></div>
+  </div>
+  <p class="note">답한 내용은 담임 선생님만 확인하며, 생활기록부를 쓰는 데 참고합니다.</p>
+</div>
+<div class="nav" id="nav"><div><button id="prev" type="button">이전</button><button id="next" type="button">시작하기</button></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ── 저장 설정: Firebase 웹 앱 설정을 넣으면 Firestore에 저장됩니다. null이면 미리보기 모드입니다.
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBmZriQ9JltxcsfYVAv8Fu3Vn3hnXSw7io",
+  authDomain: "seoulland-9a6f8.firebaseapp.com",
+  projectId: "seoulland-9a6f8",
+  storageBucket: "seoulland-9a6f8.firebasestorage.app",
+  messagingSenderId: "323755915209",
+  appId: "1:323755915209:web:f0d3554389aadf32e25a18"
+};
+const COLLECTION = "survey104";
+
+const $ = s => document.querySelector(s);
+const steps = [...document.querySelectorAll(".step")];
+const last = steps.length - 1;
+let cur = 0, sending = false;
+if (!FIREBASE_CONFIG) $("#pv").hidden = false;
+
+document.querySelectorAll("textarea").forEach(t => {
+  const out = t.nextElementSibling;
+  const show = () => { if (out && out.classList.contains("len")) out.textContent = t.value.length + " / " + t.maxLength; };
+  t.addEventListener("input", show); show();
+});
+
+function render() {
+  steps.forEach((s, i) => s.classList.toggle("on", i === cur));
+  $("#bar").style.width = Math.round(cur / last * 100) + "%";
+  $("#cnt").textContent = cur === 0 || cur === last ? "" : cur + " / " + (last - 1);
+  $("#prev").style.display = cur === 0 || cur === last ? "none" : "";
+  $("#nav").style.display = cur === last ? "none" : "";
+  $("#next").textContent = cur === 0 ? "시작하기" : cur === last - 1 ? "제출하기" : "다음";
+  $("#err").textContent = "";
+  window.scrollTo(0, 0);
+  const f = steps[cur].querySelector("input,textarea");
+  if (f && cur > 0) f.focus({ preventScroll: true });
+}
+
+function check() {
+  for (const el of steps[cur].querySelectorAll("[data-req]")) {
+    const v = el.value.trim(), min = +el.dataset.min || 1;
+    if (v.length < min) {
+      el.focus();
+      return min > 1 ? "조금만 더 자세히 써 주세요. (" + min + "자 이상)" : "빈칸을 채워 주세요.";
+    }
+  }
+  const f2 = $("#f2"), f2r = $("#f2r");
+  if (steps[cur].contains(f2) && f2.value.trim() && f2r.value.trim().length < 10) { f2r.focus(); return "두 번째 친구와 있었던 일도 써 주세요."; }
+  return "";
+}
+
+function collect() {
+  const v = id => $("#" + id).value.trim();
+  return { cls: 4, no: Number(v("no")), name: v("name"), role: v("q1"), effort: v("q2"), change: v("q3"),
+           friend1: v("f1"), friend1Why: v("f1r"), friend2: v("f2"), friend2Why: v("f2r"),
+           habit: v("q5a"), goal: v("q5b"), toTeacher: v("q6") };
+}
+
+function showFallback(d, title, msg) {
+  $("#doneT").textContent = title; $("#doneP").textContent = msg;
+  $("#dump").textContent = Object.entries(d).map(([k, x]) => k + ": " + x).join("\n");
+  $("#fallback").hidden = false;
+}
+
+async function submit() {
+  const d = collect();
+  if (!FIREBASE_CONFIG) { showFallback(d, "미리보기 완료", "저장 설정이 아직 없어 답이 저장되지 않았습니다."); return; }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    d.ts = firebase.firestore.FieldValue.serverTimestamp();
+    await firebase.firestore().collection(COLLECTION).add(d);
+  } catch (e) {
+    showFallback(d, "저장하지 못했어요", "인터넷 연결을 확인하고, 그래도 안 되면 아래 내용을 선생님께 보내 주세요.");
+  }
+}
+
+$("#next").addEventListener("click", async () => {
+  if (sending) return;
+  const m = check();
+  if (m) { $("#err").textContent = m; return; }
+  if (cur === last - 1) {
+    sending = true; $("#next").disabled = true; $("#next").textContent = "보내는 중…";
+    await submit();
+    sending = false; $("#next").disabled = false;
+  }
+  cur = Math.min(cur + 1, last); render();
+});
+$("#prev").addEventListener("click", () => { cur = Math.max(cur - 1, 0); render(); });
+window.addEventListener("beforeunload", e => { if (cur > 0 && cur < last) { e.preventDefault(); e.returnValue = ""; } });
+render();
+</script>
+</body>
+</html>
