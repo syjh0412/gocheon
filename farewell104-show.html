@@ -77,6 +77,14 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .letterS .lt{font-family:"Single Day","Gaegu",sans-serif;font-size:58px;margin-bottom:12px}
 .letterS .lb{font-size:39px;line-height:68px;white-space:pre-wrap;word-break:keep-all;padding-right:140px;background:repeating-linear-gradient(transparent 0 65px,#e6dccb 65px 67px,transparent 67px 68px)}
 .letterS .lf{text-align:right;font-size:38px;margin-top:14px;padding-right:20px}
+.emptyQ{text-align:center;margin-top:30px}
+.emptyQ img{width:380px;height:380px;border:10px solid #fff;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.12);image-rendering:pixelated}
+.emptyQ .t1{font-family:"Single Day","Gaegu",sans-serif;font-size:56px;margin-top:26px}
+.emptyQ .t2{font-size:30px;color:var(--sub);margin-top:6px}
+.emptyQ .t3{font-size:30px;margin-top:10px}
+.miniQ{position:absolute;left:120px;top:84px;display:flex;align-items:center;gap:14px}
+.miniQ img{width:112px;height:112px;border:5px solid #fff;border-radius:10px;image-rendering:pixelated;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.miniQ span{font-size:26px;white-space:pre-line;line-height:1.25}
 .tteoks{position:absolute;inset:0;pointer-events:none}
 .tteoks .tk{position:absolute;height:auto}
 .tsay{margin:30px auto 0;text-align:center}
@@ -257,6 +265,8 @@ const CONFIG = {
   photoClass: 4, photoGroup: 1,          // 서울랜드 체험학습 4반 1모둠 사진
   quotes: ["모든 친구에게\n친하게 대해 줌", "옆에서 웃게 해 주고\n같이 웃어 줌", "청소를\n열심히 했다"],
   perPage: 4,
+  writeUrl: "syjh0412.github.io/gocheon/farewell104.html",
+  writeQR: "data:image/png;base64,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",
   letter: "승유야,\n힘든 축구 연습을 마치고 와서도 교실에서는 늘 밝게 웃던 네 모습이 선생님은 참 기특했어. 몸이 지친 날에도 성실하게 생활하려고 애쓰는 게 보여서, 그게 얼마나 대단한 일인지 꼭 말해 주고 싶었단다.\n과학 시간마다 누구보다 크게 대답하며 즐겁게 참여해 준 덕분에 수업이 더 신났어. 그 모습이 정말 예뻤어.\n만정중에 가서도 지금처럼 밝고 성실한 승유라면 분명 잘해낼 거야. 선생님은 언제나 너를 응원할게. 보고 싶을 거야!",
   letterFrom: "신연쌤이~",
   teacherSays: ["과학을 좋아하는 과학천재 🔬", "운동장을 누비는 축구 실력자 ⚽", "운동이라면 뭐든 척척 💪", "과학 시간 대답왕 🙋", "반을 웃게 하는 분위기 메이커 😄"],  // 선생님이 본 모습
@@ -310,7 +320,8 @@ function build() {
     s.append(tteokPile([["purple", 560, 92, 80, -10, true], ["pink", 1290, 88, 80, 10, true]]));
     s.append(el("div", "h2", "친구들의 응원 엽서" + (pages > 1 ? "  " + (i + 1) + "/" + pages : "")));
     const chunk = messages.slice(i * CONFIG.perPage, (i + 1) * CONFIG.perPage);
-    if (!chunk.length) { s.append(el("div", "empty", "아직 도착한 엽서가 없어요. 엽서가 오면 바로 여기에 나타나요!")); return s; }
+    if (!chunk.length) { const e = el("div", "emptyQ"); const q = new Image(); q.src = CONFIG.writeQR; q.alt = "엽서 쓰기 QR"; e.append(q, el("div", "t1", "📱 휴대폰으로 찍고 승유에게 엽서 쓰기!"), el("div", "t2", CONFIG.writeUrl), el("div", "t3", "보낸 엽서는 바로 이 화면에 나타나요")); s.append(e); return s; }
+    { const m = el("div", "miniQ"); const q = new Image(); q.src = CONFIG.writeQR; q.alt = "엽서 쓰기 QR"; m.append(q, el("span", null, "📱 아직 안 썼다면\n여기로!")); s.append(m); }
     const g = el("div", "cards"); chunk.forEach(m => g.append(card(m))); s.append(g); return s; } });
   if (CONFIG.letter) slides.push({ key: "letter", step: "선생님 편지", make: () => {
     const s = el("section", "slide letterS");
