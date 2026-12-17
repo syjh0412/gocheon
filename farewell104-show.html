@@ -121,6 +121,14 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .drawerX .close{position:absolute;top:14px;right:14px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px}
 .drawerX .row{display:flex;gap:8px;align-items:center;margin:10px 0}
 .drawerX .add{display:inline-block;font-weight:700;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;background:var(--sun);cursor:pointer}
+#ytBox{margin-top:10px;width:100%;aspect-ratio:16/9;background:#111;border-radius:10px;overflow:hidden}
+#ytBox iframe,#ytPlayer{width:100%;height:100%}
+.ytCtl button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-weight:700}
+.yi{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:6px 0}
+.yi.now{border:2px solid var(--ink);background:#fff8e1}
+.yi span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yi button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px}
+#ytSearch a{display:inline-block;margin:4px 6px 0 0;padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:inherit;text-decoration:none;background:#fff}
 .mi{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
 .mi.wait{border:2px solid #e76f51;background:#fff4ef}
 .mi.hid{opacity:.45}
@@ -239,7 +247,7 @@ input,textarea{font-family:inherit}
   <div class="chips" id="chips"></div>
   <div class="live" id="live"></div>
   <div id="slides"></div>
-  <div class="tools"><button type="button" id="openMod">✅ 엽서 확인</button><button type="button" id="openDrawer">📷 사진 추가</button><button type="button" id="printBtn">🖨 엽서 인쇄·PDF</button><button type="button" id="fsBtn">⛶ 전체 화면</button></div>
+  <div class="tools"><button type="button" id="openMod">✅ 엽서 확인</button><button type="button" id="openDrawer">📷 사진 추가</button><button type="button" id="printBtn">🖨 엽서 인쇄·PDF</button><button type="button" id="musicBtn">🎵 음악</button><button type="button" id="fsBtn">⛶ 전체 화면</button></div>
   <div class="nav"><span class="pg" id="pg"></span><button type="button" id="prev" aria-label="이전">‹</button><button type="button" id="next" aria-label="다음">›</button></div>
 </div></div>
 
@@ -262,6 +270,19 @@ input,textarea{font-family:inherit}
   <div class="row"><input type="checkbox" id="modOn"><label for="modOn">새 엽서는 <b>내가 공개를 눌러야</b> TV에 나오게</label></div>
   <button type="button" class="add" id="okAll">모두 공개</button>
   <div id="modList"></div>
+</aside>
+
+<aside id="music" class="drawerX" aria-label="배경 음악">
+  <button type="button" class="close" id="closeMusic">닫기</button>
+  <h3>🎵 배경 음악 (유튜브)</h3>
+  <p>유튜브에서 곡을 찾아 주소를 복사해 붙여 넣으세요. 목록은 이 컴퓨터에 기억되고, 창을 닫아도 음악은 계속 나와요.</p>
+  <div class="row"><input type="text" id="ytUrl" placeholder="유튜브 주소 붙여넣기 (youtu.be/… 또는 재생목록)" style="flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px"><button type="button" class="add" id="ytAdd">추가</button></div>
+  <p id="ytMsg" style="color:#c0392b;margin:4px 0"></p>
+  <div id="ytList"></div>
+  <div class="row ytCtl"><button type="button" id="ytPlay">▶ 재생</button><button type="button" id="ytNext">⏭ 다음 곡</button><label style="display:flex;align-items:center;gap:6px">🔈<input type="range" id="ytVol" min="0" max="100" value="40"></label></div>
+  <div id="ytBox"><div id="ytPlayer"></div></div>
+  <p style="margin-top:12px"><b>찾아보기</b> (누르면 유튜브 검색이 새 탭으로 열려요)</p>
+  <div id="ytSearch"></div>
 </aside>
 
 <div id="print"></div>
@@ -573,6 +594,59 @@ $("#closeMod").onclick = () => $("#mod").classList.remove("open");
 function toggleFS() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }
 $("#fsBtn").onclick = toggleFS;
 document.addEventListener("fullscreenchange", () => { $("#fsBtn").textContent = document.fullscreenElement ? "⛶ 창 모드" : "⛶ 전체 화면"; });
+
+
+// ── 배경 음악 (유튜브 임베드)
+const YT_SUGGEST = ["지브리 피아노 모음", "Summer 히사이시 조 피아노", "잔잔한 피아노 브금 1시간", "DAY6 한 페이지가 될 수 있게", "자전거 탄 풍경 너에게 난 나에게 넌", "BTS 봄날", "윤하 사건의 지평선"];
+let ytList = LS("fw104_yt") || [], ytIdx = 0, ytPlayer = null, ytReady = false, ytWant = false;
+function ytParse(u) {
+  u = (u || "").trim(); let m;
+  const list = (m = u.match(/[?&]list=([\w-]+)/)) ? m[1] : null;
+  const vid = (m = u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/)) ? m[1] : (/^[\w-]{11}$/.test(u) ? u : null);
+  return vid || list ? { vid, list, url: u } : null;
+}
+function ytSave() { LSset("fw104_yt", ytList); }
+function ytDraw() {
+  const L = $("#ytList"); L.textContent = "";
+  if (!ytList.length) { L.append(el("p", null, "아직 곡이 없어요. 아래 '찾아보기'에서 곡을 열고 주소를 복사해 오세요.")); return; }
+  ytList.forEach((t, i) => {
+    const r = el("div", "yi" + (i === ytIdx ? " now" : ""));
+    const pl = el("button", null, "▶"); pl.type = "button"; pl.onclick = () => { ytIdx = i; ytStart(); };
+    const del = el("button", null, "빼기"); del.type = "button"; del.onclick = () => { ytList.splice(i, 1); if (ytIdx >= ytList.length) ytIdx = 0; ytSave(); ytDraw(); };
+    r.append(pl, el("span", null, (i + 1) + ". " + (t.title || t.url)), del); L.append(r);
+  });
+}
+function ytLoadApi() {
+  if (window.YT && YT.Player) return Promise.resolve();
+  return new Promise((res, rej) => { window.onYouTubeIframeAPIReady = res; const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = rej; document.head.append(sc); });
+}
+async function ytStart() {
+  const t = ytList[ytIdx]; if (!t) { $("#ytMsg").textContent = "먼저 곡 주소를 추가해 주세요."; return; }
+  $("#ytMsg").textContent = "";
+  try { await ytLoadApi(); } catch (e) { $("#ytMsg").textContent = "유튜브를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."; return; }
+  const vol = +$("#ytVol").value;
+  const opts = t.list && !t.vid ? { listType: "playlist", list: t.list } : (t.list ? { list: t.list } : {});
+  if (!ytPlayer) {
+    ytPlayer = new YT.Player("ytPlayer", { videoId: t.vid || undefined, playerVars: Object.assign({ autoplay: 1, rel: 0, playsinline: 1 }, opts),
+      events: { onReady: e => { ytReady = true; e.target.setVolume(vol); e.target.playVideo(); },
+        onStateChange: e => { if (e.data === YT.PlayerState.ENDED && !t.list) ytNext(); if (e.data === YT.PlayerState.PLAYING) { const d = e.target.getVideoData && e.target.getVideoData(); if (d && d.title && ytList[ytIdx] && !ytList[ytIdx].title) { ytList[ytIdx].title = d.title; ytSave(); ytDraw(); } } ytBtn(); },
+        onError: () => { $("#ytMsg").textContent = "이 곡은 재생할 수 없어요(퍼가기 금지 영상일 수 있어요). 다른 영상으로 바꿔 주세요."; } } });
+  } else if (ytReady) {
+    ytPlayer.setVolume(vol);
+    if (t.list && !t.vid) ytPlayer.loadPlaylist({ listType: "playlist", list: t.list }); else ytPlayer.loadVideoById(t.vid);
+  }
+  ytDraw();
+}
+function ytNext() { if (!ytList.length) return; ytIdx = (ytIdx + 1) % ytList.length; ytStart(); }
+function ytBtn() { const st = ytPlayer && ytReady && ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1; $("#ytPlay").textContent = st === 1 ? "⏸ 잠깐 멈춤" : "▶ 재생"; $("#musicBtn").textContent = st === 1 ? "🎵 음악 ♪" : "🎵 음악"; }
+$("#ytAdd").onclick = () => { const t = ytParse($("#ytUrl").value); if (!t) { $("#ytMsg").textContent = "유튜브 주소가 아닌 것 같아요. 영상 주소를 다시 복사해 주세요."; return; } ytList.push(t); ytSave(); $("#ytUrl").value = ""; $("#ytMsg").textContent = ""; ytDraw(); };
+$("#ytUrl").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") $("#ytAdd").click(); });
+$("#ytPlay").onclick = () => { if (ytPlayer && ytReady) { const st = ytPlayer.getPlayerState(); if (st === 1) ytPlayer.pauseVideo(); else ytPlayer.playVideo(); } else ytStart(); };
+$("#ytNext").onclick = ytNext;
+$("#ytVol").oninput = e => { if (ytPlayer && ytReady) ytPlayer.setVolume(+e.target.value); };
+YT_SUGGEST.forEach(q => { const a = el("a", null, "🔎 " + q); a.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); a.target = "_blank"; a.rel = "noopener"; $("#ytSearch").append(a); });
+$("#musicBtn").onclick = () => { ytDraw(); $("#music").classList.add("open"); };
+$("#closeMusic").onclick = () => $("#music").classList.remove("open");
 
 // ── 데이터
 function isImg(s) { return typeof s === "string" && /^data:image\/(jpeg|png|webp|gif);base64,/.test(s); }
