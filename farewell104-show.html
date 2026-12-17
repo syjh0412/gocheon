@@ -71,6 +71,8 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .nowc{display:flex;flex-direction:column;align-items:center;justify-content:center}
 .nowc img{width:240px;height:240px}
 .nowc .nt{font-size:26px;margin-top:4px;white-space:nowrap}
+.tteoks{position:absolute;inset:0;pointer-events:none}
+.tteoks .tk{position:absolute;height:auto}
 .tsay{margin:30px auto 0;text-align:center}
 .tsay .who{font-size:30px;color:var(--sub);margin-bottom:16px}
 .chipsT{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 20px;max-width:1600px;margin:0 auto}
@@ -143,6 +145,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
   #print .bub{max-width:105mm!important}
   #print .bub:nth-child(2){align-self:flex-start!important;margin-left:14mm}
   #print .bub:nth-child(3){align-self:flex-start!important;margin-left:30mm}
+  #print .tkp{position:absolute;height:auto}
   /* 사진 앨범 */
   #print .album{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9mm 8mm;padding:2mm 3mm}
   #print .pol{position:relative;background:#fff;padding:3mm 3mm 0;box-shadow:0 1mm 2.5mm rgba(0,0,0,.18);break-inside:avoid}
@@ -266,6 +269,7 @@ function build() {
     s.querySelector("h1").style.whiteSpace = "pre-line";
     s.append(el("p", null, CONFIG.className + " 친구들이 보내는 응원 엽서"), el("div", "rail"), el("div", "train", "🚆"));
     if (coverSrc) { const im = new Image(); im.className = "face"; im.alt = CONFIG.name; im.src = coverSrc; s.append(im, el("div", "faceTag", "2026. 3. 입학")); }
+    s.append(tteokPile([["pink", 1040, 840, 90, -8, true], ["white", 1130, 860, 76, 10], ["mint", 960, 870, 70, 6]]));
     const t = el("div", "ticket"); t.append(el("span", null, "고천중 1-4"), el("i"), el("span", null, CONFIG.dateText)); s.append(t);
     return s; } });
   // seoulAt: 미리 넣은 사진 중 몇 번째 앞에 서울랜드 사진을 끼울지(시간 순서 맞추기)
@@ -288,6 +292,7 @@ function build() {
   const pages = Math.max(1, Math.ceil(messages.length / CONFIG.perPage));
   for (let i = 0; i < pages; i++) slides.push({ key: "msg" + i, step: "응원 엽서", make: () => {
     const s = el("section", "slide");
+    s.append(tteokPile([["purple", 560, 92, 80, -10, true], ["pink", 1290, 88, 80, 10, true]]));
     s.append(el("div", "h2", "친구들의 응원 엽서" + (pages > 1 ? "  " + (i + 1) + "/" + pages : "")));
     const chunk = messages.slice(i * CONFIG.perPage, (i + 1) * CONFIG.perPage);
     if (!chunk.length) { s.append(el("div", "empty", "아직 도착한 엽서가 없어요. 엽서가 오면 바로 여기에 나타나요!")); return s; }
@@ -297,11 +302,32 @@ function build() {
     s.append(el("h1", null, CONFIG.name + "야,\n" + CONFIG.className + "은 언제나 네 편이야!"));
     s.querySelector("h1").style.whiteSpace = "pre-line";
     s.append(el("p", null, "운동장에서도, 교실에서도 " + CONFIG.name + "는 " + CONFIG.name + "!"), el("p", null, "새 학교에서도 지금처럼 밝게, 씩씩하게!"), el("p", null, "새로 시작하는 학교생활을 응원해 · 언제든 놀러 와 🙌"), el("div", "cam", "📸"), el("p", null, "다 같이 사진 찍어요"));
+    s.append(tteokPile([["pink", 120, 780, 150, -8, true], ["purple", 250, 820, 120, 6], ["mint", 190, 690, 110, 10], ["white", 1580, 770, 140, 8, true], ["pink", 1470, 820, 110, -6], ["mint", 1700, 700, 100, -12]]));
     return s; } });
   const box = $("#slides"); box.textContent = "";
   slides.forEach(sl => { sl.node = sl.make(); box.append(sl.node); });
   const k = slides.findIndex(sl => sl.key === keep); cur = k >= 0 ? k : Math.min(cur, slides.length - 1);
   show();
+}
+
+// ── 꿀떡 그림 (색: 분홍·보라·하늘·흰)
+const TTEOK = { pink: ["#f8bccb", "#e99aae"], purple: ["#cdb4e6", "#ac8fcf"], mint: ["#bfe3e6", "#93c9cf"], white: ["#fbf6ee", "#e2d6c4"] };
+function tteokSrc(c, face) {
+  const [f, d] = TTEOK[c] || TTEOK.pink;
+  const fc = face ? '<circle cx="40" cy="62" r="3.2" fill="#3a2e2a"/><circle cx="60" cy="62" r="3.2" fill="#3a2e2a"/><path d="M45 69 Q50 74 55 69" stroke="#3a2e2a" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="33" cy="69" rx="5" ry="3" fill="#f08a96" opacity=".55"/><ellipse cx="67" cy="69" rx="5" ry="3" fill="#f08a96" opacity=".55"/>' : "";
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+    + '<ellipse cx="50" cy="91" rx="34" ry="5" fill="rgba(0,0,0,.12)"/>'
+    + '<path d="M50 20 C70 20 88 38 88 62 C88 80 72 90 50 90 C28 90 12 80 12 62 C12 38 30 20 50 20 Z" fill="' + f + '"/>'
+    + '<path d="M50 22 C38 34 30 52 32 88 M50 22 C62 34 70 52 68 88 M50 22 C24 36 14 54 18 78 M50 22 C76 36 86 54 82 78" stroke="' + d + '" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/>'
+    + '<path d="M42 22 C44 12 56 12 58 22 C55 26 45 26 42 22 Z" fill="' + d + '"/>'
+    + '<ellipse cx="34" cy="40" rx="8" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 34 40)"/>'
+    + fc + '</svg>';
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+function tteokPile(list) { // list: [color, x, y, size, rotate, face]
+  const box = el("div", "tteoks");
+  list.forEach(([c, x, y, z, r, face]) => { const im = new Image(); im.src = tteokSrc(c, face); im.alt = ""; im.className = "tk"; Object.assign(im.style, { left: x + "px", top: y + "px", width: z + "px", transform: "rotate(" + r + "deg)" }); box.append(im); });
+  return box;
 }
 function card(m) {
   const d = el("div", "pc"); d.style.background = COLORS[m.color] || COLORS.sun;
@@ -379,7 +405,7 @@ $("#printBtn").onclick = () => {
   if (nowSrc) { const nw = el("div", "nowp"); const im = new Image(); im.src = nowSrc; im.alt = CONFIG.name; nw.append(im, el("div", "nt", "요즘 " + CONFIG.name + " · 스포츠머리!")); qp.append(nw); }
   const bb = el("div", "bubbles"); CONFIG.quotes.forEach(q => bb.append(el("div", "bub", q.replace(/\n/g, " ")))); qp.append(bb);
   if (CONFIG.teacherSays && CONFIG.teacherSays.length) { const tb = el("div", "tsay"); tb.append(el("div", "who", "선생님이 본 " + CONFIG.name)); const w = el("div", "chipsT"); CONFIG.teacherSays.forEach((t, i) => w.append(el("span", "tc c" + (i % 4), t))); tb.append(w); qp.append(tb); }
-  deco(qp, [["💬", 20, 210, -8], ["😊", 160, 230, 10], ["🍀", 90, 250, 0]]);
+  deco(qp, [["💬", 20, 210, -8], ["🍀", 90, 250, 0]]);
   // 4) 엽서 (넘치면 다음 장으로)
   const mp = page("msgs"); mp.append(el("div", "ttl", "친구들의 응원 엽서"), el("div", "sub", CONFIG.className + " · " + CONFIG.dateText));
   const box = el("div", "cards"); messages.forEach(m => box.append(card(m))); mp.append(box);
@@ -389,6 +415,9 @@ $("#printBtn").onclick = () => {
   ["운동장에서도, 교실에서도 " + CONFIG.name + "는 " + CONFIG.name + "!", "새 학교에서도 지금처럼 밝게, 씩씩하게!", "새로 시작하는 학교생활을 응원해 · 언제든 놀러 와 🙌"].forEach(x => ep.append(el("p", null, x)));
   const last = localPhotos[localPhotos.length - 1];
   if (last) { const h = el("div", "heart"); const im = new Image(); im.src = last.src; h.append(im, el("div", "c", last.cap)); ep.append(h); }
+  const tkp = (pg, list) => list.forEach(([c, x, y, w, r, face]) => { const im = new Image(); im.src = tteokSrc(c, face); im.className = "tkp"; Object.assign(im.style, { left: x + "mm", top: y + "mm", width: w + "mm", transform: "rotate(" + r + "deg)" }); pg.append(im); });
+  tkp(ep, [["pink", 14, 250, 26, -8, true], ["purple", 36, 258, 20, 8], ["mint", 160, 248, 24, 10, true], ["white", 180, 258, 18, -6]]);
+  tkp(qp, [["pink", 140, 225, 26, -6, true], ["purple", 165, 232, 20, 10], ["mint", 118, 236, 18, -12]]);
   deco(ep, [["💛", 20, 20, -10], ["🚆", 170, 24, 0], ["🎉", 24, 262, 8], ["✨", 172, 258, -6]]);
   // 사진이 다 뜬 뒤 인쇄
   Promise.all([...P.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => setTimeout(() => window.print(), 300));
