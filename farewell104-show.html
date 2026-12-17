@@ -43,6 +43,8 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .cover small{font-size:34px;letter-spacing:.12em;opacity:.8}
 .cover h1{font-size:120px;line-height:1.15;margin:30px 0 26px;letter-spacing:-.03em}
 .cover p{font-size:40px;margin:0;opacity:.9}
+.cover .face{position:absolute;right:170px;top:150px;width:370px;height:370px;border-radius:50%;object-fit:cover;object-position:50% 28%;border:12px solid #fff;box-shadow:0 16px 40px rgba(0,0,0,.3);background:#fff}
+.cover .faceTag{position:absolute;right:170px;top:545px;width:394px;text-align:center;font-size:30px;font-weight:700;opacity:.85}
 .train{position:absolute;right:140px;bottom:265px;font-size:190px;line-height:1}
 .cover .ticket{position:absolute;left:120px;bottom:120px;display:flex;gap:26px;align-items:center;font-size:34px;font-weight:700}
 .cover .ticket span{background:rgba(255,255,255,.16);padding:10px 26px;border-radius:999px}
@@ -132,6 +134,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
   <h3>📷 사진 추가</h3>
   <p>이 컴퓨터에 있는 사진을 슬라이드에 넣습니다. 사진은 어디에도 올라가지 않고, 새로고침하면 사라집니다.</p>
   <label class="add">사진 고르기<input type="file" id="files" accept="image/*" multiple hidden></label>
+  <label class="add">표지 사진 고르기<input type="file" id="coverFile" accept="image/*" hidden></label>
   <div class="row"><input type="checkbox" id="localFirst" checked><label for="localFirst">서울랜드 사진보다 앞에 보여 주기</label></div>
   <div id="list"></div>
 </aside>
@@ -165,6 +168,7 @@ const TAG = { "출발":"서울랜드 가는 날 아침, 모둠 출발", "점심"
 
 const $ = s => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+let coverSrc = null;
 let seoulPhotos = [], localPhotos = [], messages = [], slides = [], cur = 0;
 
 // ── 무대 크기 맞추기
@@ -180,6 +184,7 @@ function build() {
     s.append(el("small", null, CONFIG.className + " → 새 학교"), el("h1", null, "다음 역으로 떠나는\n" + CONFIG.name + "에게"));
     s.querySelector("h1").style.whiteSpace = "pre-line";
     s.append(el("p", null, CONFIG.className + " 친구들이 보내는 응원 엽서"), el("div", "rail"), el("div", "train", "🚆"));
+    if (coverSrc) { const im = new Image(); im.className = "face"; im.alt = CONFIG.name; im.src = coverSrc; s.append(im, el("div", "faceTag", "2026. 3. 입학")); }
     const t = el("div", "ticket"); t.append(el("span", null, "고천중 1-4"), el("i"), el("span", null, CONFIG.dateText)); s.append(t);
     return s; } });
   const photos = $("#localFirst").checked ? localPhotos.concat(seoulPhotos) : seoulPhotos.concat(localPhotos);
@@ -240,6 +245,13 @@ $("#files").onchange = e => {
   [...e.target.files].forEach(f => localPhotos.push({ id: "l" + Date.now() + Math.random().toString(36).slice(2, 6), src: URL.createObjectURL(f), cap: "" }));
   e.target.value = ""; drawList(); build();
 };
+$("#coverFile").onchange = e => { const f = e.target.files[0]; if (f) { coverSrc = URL.createObjectURL(f); build(); } e.target.value = ""; };
+// 미리 넣어 둔 사진(교사 컴퓨터에 내려받은 파일에만 들어 있음)
+if (window.PRESET) {
+  coverSrc = PRESET.cover || null;
+  localPhotos = (PRESET.photos || []).map((p, i) => ({ id: "pre" + i, src: p.src, cap: p.cap || "" }));
+  drawList();
+}
 function drawList() {
   const L = $("#list"); L.textContent = "";
   localPhotos.forEach((p, i) => {
