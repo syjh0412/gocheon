@@ -71,6 +71,12 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .nowc{display:flex;flex-direction:column;align-items:center;justify-content:center}
 .nowc img{width:240px;height:240px}
 .nowc .nt{font-size:26px;margin-top:4px;white-space:nowrap}
+.letterS{background:#f3ece0}
+.letterS .paper{position:relative;margin:10px auto 0;width:1500px;box-sizing:border-box;background:#fffdf7;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.12);padding:40px 90px 36px;border-left:10px solid #f6b8b0}
+.letterS .stamp{position:absolute;right:50px;top:36px;width:110px;height:130px;border:5px dashed #e99aae;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:64px;transform:rotate(6deg);background:#fff}
+.letterS .lt{font-family:"Single Day","Gaegu",sans-serif;font-size:58px;margin-bottom:12px}
+.letterS .lb{font-size:39px;line-height:68px;white-space:pre-wrap;word-break:keep-all;padding-right:140px;background:repeating-linear-gradient(transparent 0 65px,#e6dccb 65px 67px,transparent 67px 68px)}
+.letterS .lf{text-align:right;font-size:38px;margin-top:14px;padding-right:20px}
 .tteoks{position:absolute;inset:0;pointer-events:none}
 .tteoks .tk{position:absolute;height:auto}
 .tsay{margin:30px auto 0;text-align:center}
@@ -146,6 +152,11 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
   #print .bub:nth-child(2){align-self:flex-start!important;margin-left:14mm}
   #print .bub:nth-child(3){align-self:flex-start!important;margin-left:30mm}
   #print .tkp{position:absolute;height:auto}
+  #print .letp .paper{position:relative;margin:10mm 2mm 0;min-height:200mm;background:#fffdf7;border-left:2.5mm solid #f6b8b0;border-radius:4mm;padding:12mm 16mm;box-shadow:0 1mm 4mm rgba(0,0,0,.12)}
+  #print .letp .stamp{position:absolute;right:10mm;top:8mm;width:20mm;height:24mm;border:1mm dashed #e99aae;border-radius:2mm;display:flex;align-items:center;justify-content:center;font-size:20pt;transform:rotate(6deg);background:#fff}
+  #print .letp .lt{font-family:"Single Day","Gaegu",sans-serif;font-weight:400;font-size:24pt;margin-bottom:4mm}
+  #print .letp .lb{font-size:16pt;line-height:12mm;white-space:pre-wrap;word-break:keep-all;padding-right:22mm;background:repeating-linear-gradient(transparent 0 11.4mm,#e6dccb 11.4mm 11.8mm,transparent 11.8mm 12mm)}
+  #print .letp .lf{text-align:right;font-size:15pt;margin-top:4mm}
   /* 사진 앨범 */
   #print .album{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9mm 8mm;padding:2mm 3mm}
   #print .pol{position:relative;background:#fff;padding:3mm 3mm 0;box-shadow:0 1mm 2.5mm rgba(0,0,0,.18);break-inside:avoid}
@@ -246,6 +257,8 @@ const CONFIG = {
   photoClass: 4, photoGroup: 1,          // 서울랜드 체험학습 4반 1모둠 사진
   quotes: ["모든 친구에게\n친하게 대해 줌", "옆에서 웃게 해 주고\n같이 웃어 줌", "청소를\n열심히 했다"],
   perPage: 4,
+  letter: "승유야,\n힘든 축구 연습을 마치고 와서도 교실에서는 늘 밝게 웃던 네 모습이 선생님은 참 기특했어. 몸이 지친 날에도 성실하게 생활하려고 애쓰는 게 보여서, 그게 얼마나 대단한 일인지 꼭 말해 주고 싶었단다.\n과학 시간마다 누구보다 크게 대답하며 즐겁게 참여해 준 덕분에 수업이 더 신났어. 그 모습이 정말 예뻤어.\n만정중에 가서도 지금처럼 밝고 성실한 승유라면 분명 잘해낼 거야. 선생님은 언제나 너를 응원할게. 보고 싶을 거야!",
+  letterFrom: "1학년 4반 담임 선생님이",
   teacherSays: ["과학을 좋아하는 과학천재 🔬", "운동장을 누비는 축구 실력자 ⚽", "운동이라면 뭐든 척척 💪", "과학 시간 대답왕 🙋", "반을 웃게 하는 분위기 메이커 😄"],  // 선생님이 본 모습
   hideSeoul: [1, 2],  // 서울랜드 사진 중 뺄 것(0부터 셈, 시간순): 다른 반이 섞인 2·3번째 사진
 };
@@ -299,6 +312,12 @@ function build() {
     const chunk = messages.slice(i * CONFIG.perPage, (i + 1) * CONFIG.perPage);
     if (!chunk.length) { s.append(el("div", "empty", "아직 도착한 엽서가 없어요. 엽서가 오면 바로 여기에 나타나요!")); return s; }
     const g = el("div", "cards"); chunk.forEach(m => g.append(card(m))); s.append(g); return s; } });
+  if (CONFIG.letter) slides.push({ key: "letter", step: "선생님 편지", make: () => {
+    const s = el("section", "slide letterS");
+    const paper = el("div", "paper"); paper.append(el("div", "stamp", "🚆"), el("div", "lt", "선생님이 " + CONFIG.name + "에게"));
+    const b = el("div", "lb", CONFIG.letter); paper.append(b, el("div", "lf", CONFIG.letterFrom || ""));
+    s.append(paper, tteokPile([["white", 70, 830, 120, -8, true], ["pink", 170, 870, 90, 8], ["mint", 1730, 840, 110, 10, true]]));
+    return s; } });
   slides.push({ key: "end", step: "다시 만나요", make: () => {
     const s = el("section", "slide end");
     s.append(el("h1", null, CONFIG.name + "야,\n" + CONFIG.className + "은 언제나 네 편이야!"));
@@ -411,6 +430,7 @@ $("#printBtn").onclick = () => {
   // 4) 엽서 (넘치면 다음 장으로)
   const mp = page("msgs"); mp.append(el("div", "ttl", "친구들의 응원 엽서"), el("div", "sub", CONFIG.className + " · " + CONFIG.dateText));
   const box = el("div", "cards"); messages.forEach(m => box.append(card(m))); mp.append(box);
+  if (CONFIG.letter) { const lp = page("letp"); const pa = el("div", "paper"); pa.append(el("div", "stamp", "🚆"), el("div", "lt", "선생님이 " + CONFIG.name + "에게"), el("div", "lb", CONFIG.letter), el("div", "lf", CONFIG.letterFrom || "")); lp.append(pa); }
   // 5) 마지막 장
   const ep = page("endp");
   const eb = el("div", "big", CONFIG.name + "야,\n" + CONFIG.className + "은\n언제나 네 편이야!"); eb.style.whiteSpace = "pre-line"; ep.append(eb);
