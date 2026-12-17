@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>승유에게 보내는 응원 엽서 · 1학년 4반</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#F3EEE3;--ink:#23303B;--sub:#6B7680;--line:#DCD3C2;--rail:#3D6E8C;--pt:#E8573A;--sun:#FFD25A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+.ticket{background:var(--rail);color:#fff;border-radius:20px;padding:20px 20px 18px;position:relative;overflow:hidden}
+.ticket:after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08)}
+.ticket small{display:block;font-size:13px;letter-spacing:.08em;opacity:.8}
+.ticket h1{font-size:25px;line-height:1.3;margin:4px 0 8px;letter-spacing:-.02em}
+.ticket p{margin:0;font-size:14.5px;opacity:.92}
+.route{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;font-weight:700}
+.route i{flex:1;height:0;border-top:2px dashed rgba(255,255,255,.6)}
+.route span{background:rgba(255,255,255,.16);padding:3px 10px;border-radius:999px}
+.card{background:#fff;border:1.5px solid var(--ink);border-radius:20px;padding:20px;margin-top:16px;box-shadow:5px 5px 0 var(--ink)}
+label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+label:first-child{margin-top:0}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none}
+textarea{min-height:150px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--ink)}
+.len{text-align:right;font-size:12px;color:var(--sub);margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer;padding:0}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px #fff inset}
+.st{font-size:24px;width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer;padding:0}
+.st[aria-pressed=true]{border-color:var(--ink);background:#FFF4D6}
+.preview{margin-top:16px;border-radius:16px;padding:16px 18px;min-height:110px;position:relative;border:1.5px dashed rgba(0,0,0,.15)}
+.preview .stk{position:absolute;right:14px;top:10px;font-size:30px}
+.preview .to{font-size:13px;font-weight:700;opacity:.7}
+.preview .msg{white-space:pre-wrap;word-break:break-word;font-size:16px;margin:6px 36px 8px 0;min-height:24px}
+.preview .from{text-align:right;font-weight:700;font-size:14px}
+button.send{width:100%;font:inherit;font-weight:800;font-size:18px;border-radius:16px;padding:15px;border:1.5px solid var(--ink);background:var(--pt);color:#fff;box-shadow:3px 3px 0 var(--ink);cursor:pointer;margin-top:16px}
+button.send:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.err{color:var(--pt);font-weight:700;font-size:14px;min-height:21px;margin-top:8px}
+.done{text-align:center;padding:30px 10px}
+.done .big{font-size:52px}
+.done h2{margin:8px 0 6px}
+.done button{font:inherit;font-weight:700;font-size:15px;border-radius:12px;padding:10px 16px;border:1.5px solid var(--ink);background:#fff;cursor:pointer;margin-top:12px}
+.note{font-size:13px;color:var(--sub);margin-top:16px;text-align:center}
+.tlink{display:block;text-align:center;margin-top:18px;font-size:13px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ticket">
+    <small>1학년 4반 → 새 학교 · 응원 엽서</small>
+    <h1>다음 역으로 떠나는 승유에게 🚆</h1>
+    <p>승유가 새 학교에서도 힘낼 수 있도록 한마디 남겨 주세요. 내일 반에서 다 같이 화면으로 보고, 나중에 승유에게 전해 줄 거예요.</p>
+    <div class="route"><span>고천중 1-4</span><i></i><span>새 학교</span></div>
+  </div>
+
+  <div class="card" id="form">
+    <label for="from">보내는 사람</label>
+    <input id="from" type="text" maxlength="20" autocomplete="off" placeholder="이름 (예: 1학년 4반 ○○○)">
+    <label>엽서 색</label>
+    <div class="row" id="colors" role="group" aria-label="엽서 색"></div>
+    <label>스티커</label>
+    <div class="row" id="stickers" role="group" aria-label="스티커"></div>
+    <label for="msg">승유에게 하고 싶은 말</label>
+    <textarea id="msg" maxlength="300" placeholder="함께한 추억, 고마웠던 일, 새 학교에서의 응원 한마디"></textarea>
+    <div class="len" id="len">0 / 300</div>
+    <div class="preview" id="pv"><span class="stk" id="pvS"></span><div class="to">승유에게</div><div class="msg" id="pvM"></div><div class="from" id="pvF"></div></div>
+    <button class="send" id="send" type="button">엽서 보내기</button>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+
+  <div class="card done" id="done" hidden>
+    <div class="big">📮</div>
+    <h2>엽서가 우체통에 들어갔어요!</h2>
+    <p style="margin:0;color:var(--sub)">내일 반에서 다 같이 볼 거예요.</p>
+    <button type="button" id="again">한 장 더 쓰기</button>
+  </div>
+
+  <p class="note">엽서는 담임 선생님만 볼 수 있고, 환송회 때 화면에 띄운 뒤 승유에게 전해집니다.</p>
+  <a class="tlink" href="farewell104-show.html">🔒 환송회 화면 (교사용)</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBmZriQ9JltxcsfYVAv8Fu3Vn3hnXSw7io",
+  authDomain: "seoulland-9a6f8.firebaseapp.com",
+  projectId: "seoulland-9a6f8",
+  storageBucket: "seoulland-9a6f8.firebasestorage.app",
+  messagingSenderId: "323755915209",
+  appId: "1:323755915209:web:f0d3554389aadf32e25a18"
+};
+const COLLECTION = "farewell104";
+const COLORS = { sun:"#FFE9A3", sky:"#CFE6F5", mint:"#CDEFD9", peach:"#FFD6C7", lilac:"#E3D9F7" };
+const STICKERS = ["⚽","🏀","🌟","💪","🍀","🎉","🚆","💛"];
+const $ = s => document.querySelector(s);
+let color = "sun", sticker = "🌟", sending = false;
+
+function pick(groupSel, val) { document.querySelectorAll(groupSel + " button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === val))); }
+Object.entries(COLORS).forEach(([k, v]) => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.dataset.v = k; b.style.background = v; b.setAttribute("aria-label", k + " 색");
+  b.onclick = () => { color = k; pick("#colors", k); draw(); }; $("#colors").append(b);
+});
+STICKERS.forEach(s => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "st"; b.dataset.v = s; b.textContent = s;
+  b.onclick = () => { sticker = s; pick("#stickers", s); draw(); }; $("#stickers").append(b);
+});
+function draw() {
+  $("#pv").style.background = COLORS[color];
+  $("#pvS").textContent = sticker;
+  $("#pvM").textContent = $("#msg").value || "여기에 쓴 말이 엽서에 담겨요.";
+  $("#pvF").textContent = $("#from").value.trim() ? "- " + $("#from").value.trim() : "";
+  $("#len").textContent = $("#msg").value.length + " / 300";
+}
+pick("#colors", color); pick("#stickers", sticker); draw();
+$("#msg").addEventListener("input", draw); $("#from").addEventListener("input", draw);
+
+$("#send").addEventListener("click", async () => {
+  if (sending) return;
+  const from = $("#from").value.trim(), msg = $("#msg").value.trim();
+  if (!from) { $("#err").textContent = "보내는 사람 이름을 써 주세요."; $("#from").focus(); return; }
+  if (msg.length < 5) { $("#err").textContent = "승유에게 하고 싶은 말을 조금 더 써 주세요."; $("#msg").focus(); return; }
+  $("#err").textContent = ""; sending = true; $("#send").disabled = true; $("#send").textContent = "보내는 중…";
+  try {
+    if (!window.firebase) throw new Error("load");
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    await firebase.firestore().collection(COLLECTION).add({ from, msg, color, sticker, ts: firebase.firestore.FieldValue.serverTimestamp() });
+    $("#form").hidden = true; $("#done").hidden = false; window.scrollTo(0, 0);
+  } catch (e) {
+    $("#err").textContent = "보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+  }
+  sending = false; $("#send").disabled = false; $("#send").textContent = "엽서 보내기";
+});
+$("#again").addEventListener("click", () => { $("#msg").value = ""; draw(); $("#done").hidden = true; $("#form").hidden = false; $("#msg").focus(); });
+</script>
+</body>
+</html>
