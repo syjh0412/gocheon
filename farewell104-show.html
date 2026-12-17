@@ -195,8 +195,8 @@ function build() {
     const t = el("div", "ticket"); t.append(el("span", null, "고천중 1-4"), el("i"), el("span", null, CONFIG.dateText)); s.append(t);
     return s; } });
   // seoulAt: 미리 넣은 사진 중 몇 번째 앞에 서울랜드 사진을 끼울지(시간 순서 맞추기)
-  const k = seoulAt != null ? Math.min(seoulAt, localPhotos.length) : null;
-  const photos = k != null ? localPhotos.slice(0, k).concat(seoulPhotos, localPhotos.slice(k))
+  const at = seoulAt != null ? Math.min(seoulAt, localPhotos.length) : null;
+  const photos = at != null ? localPhotos.slice(0, at).concat(seoulPhotos, localPhotos.slice(at))
     : $("#localFirst").checked ? localPhotos.concat(seoulPhotos) : seoulPhotos.concat(localPhotos);
   photos.forEach((p, i) => slides.push({ key: "ph" + p.id, step: "함께한 시간", make: () => {
     const s = el("section", "slide photo");
