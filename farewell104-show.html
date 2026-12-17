@@ -67,6 +67,10 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .quotes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:34px;margin-top:40px}
 .q{background:#fff;border:3px solid var(--ink);border-radius:26px;padding:30px 34px;font-size:46px;font-weight:700;line-height:1.4;box-shadow:8px 8px 0 var(--ink);min-height:230px;display:flex;align-items:center}
 .q:before{content:"“";font-size:90px;color:var(--pt);margin-right:10px;line-height:.6;align-self:flex-start}
+.quotes.withNow{grid-template-columns:300px repeat(3,1fr)!important}
+.nowc{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.nowc img{width:240px;height:240px}
+.nowc .nt{font-size:26px;margin-top:4px;white-space:nowrap}
 .tsay{margin:30px auto 0;text-align:center}
 .tsay .who{font-size:30px;color:var(--sub);margin-bottom:16px}
 .chipsT{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 20px;max-width:1600px;margin:0 auto}
@@ -133,6 +137,12 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
   #print .cv .duo .face{width:62mm;height:62mm}
   #print .cv .duo .face.nowp{object-fit:contain;border:0;box-shadow:none;width:70mm;height:70mm}
   #print .cv .duo .arr{font-size:26pt;opacity:.85}
+  #print .nowp{position:absolute;right:16mm;top:44mm;width:58mm;text-align:center;transform:rotate(3deg)}
+  #print .nowp img{width:52mm;height:52mm}
+  #print .nowp .nt{font-size:12pt;margin-top:1mm}
+  #print .bub{max-width:105mm!important}
+  #print .bub:nth-child(2){align-self:flex-start!important;margin-left:14mm}
+  #print .bub:nth-child(3){align-self:flex-start!important;margin-left:30mm}
   /* 사진 앨범 */
   #print .album{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9mm 8mm;padding:2mm 3mm}
   #print .pol{position:relative;background:#fff;padding:3mm 3mm 0;box-shadow:0 1mm 2.5mm rgba(0,0,0,.18);break-inside:avoid}
@@ -255,11 +265,7 @@ function build() {
     s.append(el("small", null, CONFIG.className + " → 새 학교"), el("h1", null, "다음 역으로 떠나는\n" + CONFIG.name + "에게"));
     s.querySelector("h1").style.whiteSpace = "pre-line";
     s.append(el("p", null, CONFIG.className + " 친구들이 보내는 응원 엽서"), el("div", "rail"), el("div", "train", "🚆"));
-    if (coverSrc && nowSrc) {
-      const a = new Image(); a.className = "face then"; a.alt = CONFIG.name + " 3월"; a.src = coverSrc;
-      const b = new Image(); b.className = "face now"; b.alt = CONFIG.name + " 지금(그림)"; b.src = nowSrc;
-      s.append(a, b, el("div", "faceTag then", "2026. 3. 입학"), el("div", "faceTag now", "12월, 스포츠머리 승유!"), el("div", "faceArrow", "➜"));
-    } else if (coverSrc) { const im = new Image(); im.className = "face"; im.alt = CONFIG.name; im.src = coverSrc; s.append(im, el("div", "faceTag", "2026. 3. 입학")); }
+    if (coverSrc) { const im = new Image(); im.className = "face"; im.alt = CONFIG.name; im.src = coverSrc; s.append(im, el("div", "faceTag", "2026. 3. 입학")); }
     const t = el("div", "ticket"); t.append(el("span", null, "고천중 1-4"), el("i"), el("span", null, CONFIG.dateText)); s.append(t);
     return s; } });
   // seoulAt: 미리 넣은 사진 중 몇 번째 앞에 서울랜드 사진을 끼울지(시간 순서 맞추기)
@@ -274,7 +280,8 @@ function build() {
     return s; } }));
   slides.push({ key: "quotes", step: "우리가 본 " + CONFIG.name, make: () => {
     const s = el("section", "slide"); s.append(el("div", "h2", "우리가 본 " + CONFIG.name));
-    const g = el("div", "quotes"); CONFIG.quotes.forEach(q => { const d = el("div", "q"); const t = el("span", null, q); t.style.whiteSpace = "pre-line"; d.append(t); g.append(d); });
+    const g = el("div", "quotes" + (nowSrc ? " withNow" : "")); if (nowSrc) { const d = el("div", "nowc"); const im = new Image(); im.src = nowSrc; im.alt = "지금의 " + CONFIG.name + " (그림)"; d.append(im, el("div", "nt", "요즘 " + CONFIG.name + " · 스포츠머리!")); g.append(d); }
+    CONFIG.quotes.forEach(q => { const d = el("div", "q"); const t = el("span", null, q); t.style.whiteSpace = "pre-line"; d.append(t); g.append(d); });
     s.append(g, el("div", "qnote", "올해 학급 설문에서 친구들이 남긴 말"));
     if (CONFIG.teacherSays && CONFIG.teacherSays.length) { const tb = el("div", "tsay"); tb.append(el("div", "who", "선생님이 본 " + CONFIG.name)); const w = el("div", "chipsT"); CONFIG.teacherSays.forEach((t, i) => w.append(el("span", "tc c" + (i % 4), t))); tb.append(w); s.append(tb); }
     return s; } });
@@ -355,11 +362,7 @@ $("#printBtn").onclick = () => {
   const cv = page("cv");
   cv.append(el("div", "small", CONFIG.className + " → 새 학교"));
   const big = el("div", "big", "다음 역으로 떠나는\n" + CONFIG.name + "에게"); big.style.whiteSpace = "pre-line"; cv.append(big);
-  if (coverSrc && nowSrc) {
-    const row = el("div", "duo");
-    [[coverSrc, "2026. 3. 입학", "face"], [nowSrc, "12월, 스포츠머리 승유!", "face nowp"]].forEach(([src, tg, cl]) => { const w = el("div", "one"); const im = new Image(); im.className = cl; im.src = src; im.alt = CONFIG.name; w.append(im, el("div", "tag", tg)); row.append(w); });
-    row.insertBefore(el("div", "arr", "➜"), row.lastChild); cv.append(row);
-  } else if (coverSrc) { const im = new Image(); im.className = "face"; im.src = coverSrc; im.alt = CONFIG.name; cv.append(im, el("div", "tag", "2026. 3. 입학")); }
+  if (coverSrc) { const im = new Image(); im.className = "face"; im.src = coverSrc; im.alt = CONFIG.name; cv.append(im, el("div", "tag", "2026. 3. 입학")); }
   cv.append(el("div", "rail"), el("div", "train", "🚆"));
   const t = el("div", "ticket"); t.append(el("span", null, "고천중 1-4"), el("i"), el("span", null, CONFIG.dateText)); cv.append(t);
   deco(cv, [["✨", 18, 20, -10], ["⚽", 170, 30, 12], ["💛", 25, 120, 8], ["⭐", 168, 140, -8]]);
@@ -373,6 +376,7 @@ $("#printBtn").onclick = () => {
   }
   // 3) 친구들이 본 승유
   const qp = page(); qp.append(el("div", "ttl", "우리가 본 " + CONFIG.name), el("div", "sub", "올해 학급 설문에서 친구들이 남긴 말"));
+  if (nowSrc) { const nw = el("div", "nowp"); const im = new Image(); im.src = nowSrc; im.alt = CONFIG.name; nw.append(im, el("div", "nt", "요즘 " + CONFIG.name + " · 스포츠머리!")); qp.append(nw); }
   const bb = el("div", "bubbles"); CONFIG.quotes.forEach(q => bb.append(el("div", "bub", q.replace(/\n/g, " ")))); qp.append(bb);
   if (CONFIG.teacherSays && CONFIG.teacherSays.length) { const tb = el("div", "tsay"); tb.append(el("div", "who", "선생님이 본 " + CONFIG.name)); const w = el("div", "chipsT"); CONFIG.teacherSays.forEach((t, i) => w.append(el("span", "tc c" + (i % 4), t))); tb.append(w); qp.append(tb); }
   deco(qp, [["💬", 20, 210, -8], ["😊", 160, 230, 10], ["🍀", 90, 250, 0]]);
