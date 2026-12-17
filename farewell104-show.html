@@ -78,6 +78,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .letterS .lb{font-size:39px;line-height:68px;white-space:pre-wrap;word-break:keep-all;padding-right:140px;background:repeating-linear-gradient(transparent 0 65px,#e6dccb 65px 67px,transparent 67px 68px)}
 .letterS .lf{text-align:right;font-size:38px;margin-top:14px;padding-right:20px}
 .emptyQ{text-align:center;margin-top:30px}
+.emptyQ .cnt{display:inline-block;margin-top:22px;font-size:40px;background:#fff3c4;border:3px solid var(--ink);border-radius:999px;padding:8px 36px;box-shadow:5px 5px 0 var(--ink)}
 .emptyQ img{width:380px;height:380px;border:10px solid #fff;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.12);image-rendering:pixelated}
 .emptyQ .t1{font-family:"Single Day","Gaegu",sans-serif;font-size:56px;margin-top:26px}
 .emptyQ .t2{font-size:30px;color:var(--sub);margin-top:6px}
@@ -288,6 +289,13 @@ addEventListener("resize", fit); fit();
 function build() {
   const keep = slides[cur] ? slides[cur].key : null;
   slides = [];
+  slides.push({ key: "qr", step: "엽서 쓰기", make: () => {
+    const s = el("section", "slide qrS");
+    s.append(tteokPile([["purple", 560, 92, 80, -10, true], ["pink", 1290, 88, 80, 10, true]]), el("div", "h2", "친구들의 응원 엽서"));
+    const e = el("div", "emptyQ"); const q = new Image(); q.src = CONFIG.writeQR; q.alt = "엽서 쓰기 QR";
+    e.append(q, el("div", "t1", "📱 휴대폰으로 찍고 " + CONFIG.name + "에게 엽서 쓰기!"), el("div", "t2", CONFIG.writeUrl), el("div", "t3", "보낸 엽서는 바로 이 화면에 나타나요"));
+    s.append(e);
+    return s; } });
   slides.push({ key: "cover", step: "출발", make: () => {
     const s = el("section", "slide cover");
     s.append(el("small", null, CONFIG.className + " → 새 학교"), el("h1", null, "다음 역으로 떠나는\n" + CONFIG.name + "에게"));
@@ -369,7 +377,8 @@ function card(m) {
 }
 function show() {
   slides.forEach((sl, i) => sl.node.classList.toggle("on", i === cur));
-  const steps = [...new Set(slides.map(s => s.step))], now = slides[cur] ? slides[cur].step : "";
+  $("#chips").style.visibility = slides[cur] && slides[cur].key === "qr" ? "hidden" : "";
+  const steps = [...new Set(slides.filter(s => s.key !== "qr").map(s => s.step))], now = slides[cur] ? slides[cur].step : "";
   const c = $("#chips"); c.textContent = ""; steps.forEach((s, i) => { const b = el("button", "chip" + (s === now ? " on" : ""), (i + 1) + ". " + s); b.type = "button"; b.onclick = () => { cur = slides.findIndex(x => x.step === s); show(); }; c.append(b); });
   $("#pg").textContent = (cur + 1) + " / " + slides.length;
   // 긴 엽서는 칸에 맞을 때까지 글씨를 줄임
