@@ -214,11 +214,13 @@ input,textarea{font-family:inherit}
 <aside id="drawer" aria-label="사진 추가">
   <button type="button" class="close" id="closeDrawer">닫기</button>
   <h3>📷 사진 추가</h3>
-  <p>이 컴퓨터에 있는 사진을 슬라이드에 넣습니다. 사진은 어디에도 올라가지 않고, 새로고침하면 사라집니다.</p>
+  <p>이 컴퓨터에 있는 사진을 슬라이드에 넣습니다. 아래 '교사 보관함에 저장'을 누르기 전에는 어디에도 올라가지 않습니다.</p>
   <label class="add">사진 고르기<input type="file" id="files" accept="image/*" multiple hidden></label>
   <label class="add">표지 사진 고르기<input type="file" id="coverFile" accept="image/*" hidden></label>
   <div class="row"><input type="checkbox" id="localFirst" checked><label for="localFirst">서울랜드 사진보다 앞에 보여 주기</label></div>
   <div id="list"></div>
+  <button type="button" class="add" id="saveCloud">📤 지금 사진들을 교사 보관함에 저장</button>
+  <p id="cloudMsg" style="margin-top:8px"></p>
 </aside>
 
 <div id="print"></div>
@@ -423,6 +425,54 @@ $("#printBtn").onclick = () => {
   Promise.all([...P.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => setTimeout(() => window.print(), 300));
 };
 
+
+// ── 교사 보관함(Firestore farewell104photos, 교사 계정만 읽기·쓰기)
+let DB = null;
+const PHOTO_COL = "farewell104photos";
+async function loadCloud(db) {
+  if (window.PRESET) return;            // 사진이 든 파일로 열었으면 그 사진을 씀
+  try {
+    const snap = await db.collection(PHOTO_COL).get();
+    if (snap.empty) return;
+    const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const meta = docs.find(d => d.id === "meta");
+    const cv = docs.find(d => d.id === "cover"), nw = docs.find(d => d.id === "now");
+    if (cv && isPic(cv.src)) coverSrc = cv.src;
+    if (nw && isPic(nw.src)) nowSrc = nw.src;
+    if (meta && typeof meta.seoulAt === "number") seoulAt = meta.seoulAt;
+    localPhotos = docs.filter(d => d.kind === "photo" && isPic(d.src)).sort((a, b) => a.ord - b.ord).map(d => ({ id: d.id, src: d.src, cap: d.cap || "" }));
+    drawList(); build();
+  } catch (e) { console.log("cloud photos", e.code || e); }
+}
+function isPic(s) { return typeof s === "string" && /^data:image\/(jpeg|png|webp|svg\+xml)[;,]/.test(s); }
+async function toDataUrl(src, max) {
+  if (/^data:image\/(jpeg|svg\+xml)/.test(src) && src.length < 900000) return src;
+  const im = new Image(); im.src = src; await im.decode();
+  const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+  let q = .82, out = c.toDataURL("image/jpeg", q);
+  while (out.length > 900000 && q > .4) { q -= .1; out = c.toDataURL("image/jpeg", q); }
+  return out;
+}
+$("#saveCloud").onclick = async () => {
+  const msg = $("#cloudMsg");
+  if (!DB || !firebase.auth().currentUser) { msg.textContent = "먼저 교사 계정으로 로그인해 주세요."; return; }
+  if (!localPhotos.length && !coverSrc) { msg.textContent = "저장할 사진이 없어요."; return; }
+  $("#saveCloud").disabled = true;
+  try {
+    const col = DB.collection(PHOTO_COL);
+    const old = await col.get(); for (const d of old.docs) await d.ref.delete();
+    let n = 0;
+    for (const [i, p] of localPhotos.entries()) { msg.textContent = "사진 저장 중… " + (i + 1) + " / " + localPhotos.length; await col.doc("p" + String(i).padStart(2, "0")).set({ kind: "photo", ord: i, cap: p.cap || "", src: await toDataUrl(p.src, 1600) }); n++; }
+    if (coverSrc) await col.doc("cover").set({ kind: "cover", ord: -2, src: await toDataUrl(coverSrc, 600) });
+    if (nowSrc) await col.doc("now").set({ kind: "now", ord: -1, src: await toDataUrl(nowSrc, 600) });
+    await col.doc("meta").set({ kind: "meta", ord: -3, seoulAt: seoulAt == null ? null : seoulAt });
+    msg.textContent = "✅ 사진 " + n + "장" + (coverSrc ? "과 표지" : "") + "를 저장했어요. 이제 온라인 주소에서 로그인하면 바로 나와요.";
+  } catch (e) { msg.textContent = "저장하지 못했어요 (" + (e.code || e.message) + ")"; }
+  $("#saveCloud").disabled = false;
+};
+
 // ── 데이터
 function isImg(s) { return typeof s === "string" && /^data:image\/(jpeg|png|webp|gif);base64,/.test(s); }
 async function loadPhotos(db) {
@@ -441,12 +491,12 @@ async function loadPhotos(db) {
 }
 function start() {
   firebase.initializeApp(CONFIG.firebase);
-  const auth = firebase.auth(), db = firebase.firestore();
+  const auth = firebase.auth(), db = firebase.firestore(); DB = db;
   let unsub = null;
   auth.onAuthStateChanged(u => {
     if (unsub) { unsub(); unsub = null; }
     if (!u) { $("#login").hidden = false; return; }
-    $("#login").hidden = true; build(); loadPhotos(db);
+    $("#login").hidden = true; build(); loadCloud(db).then(() => loadPhotos(db));
     unsub = db.collection(CONFIG.messages).onSnapshot(snap => {
       messages = snap.docs.map(d => d.data()).sort((a, b) => (a.ts && b.ts ? a.ts.toMillis() - b.ts.toMillis() : 0));
       $("#live").textContent = "엽서 " + messages.length + "장 · 실시간";
