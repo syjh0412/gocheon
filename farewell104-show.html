@@ -217,7 +217,7 @@ function build() {
     const s = el("section", "slide end");
     s.append(el("h1", null, CONFIG.name + "야,\n" + CONFIG.className + "은 언제나 네 편이야!"));
     s.querySelector("h1").style.whiteSpace = "pre-line";
-    s.append(el("p", null, "새 학교에서도 지금처럼 밝게, 씩씩하게!"), el("p", null, "언제든 놀러 와 🙌"), el("div", "cam", "📸"), el("p", null, "다 같이 사진 찍어요"));
+    s.append(el("p", null, "운동장에서도, 교실에서도 " + CONFIG.name + "는 " + CONFIG.name + "!"), el("p", null, "새 학교에서도 지금처럼 밝게, 씩씩하게!"), el("p", null, "새로 시작하는 학교생활을 응원해 · 언제든 놀러 와 🙌"), el("div", "cam", "📸"), el("p", null, "다 같이 사진 찍어요"));
     return s; } });
   const box = $("#slides"); box.textContent = "";
   slides.forEach(sl => { sl.node = sl.make(); box.append(sl.node); });
