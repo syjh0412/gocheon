@@ -110,12 +110,24 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .end.on{display:flex}
 .end h1{font-size:110px;margin:0 0 30px;letter-spacing:-.03em;line-height:1.2}
 .end p{font-size:46px;margin:0 0 16px;font-weight:600}
+.end .fromAll{font-size:32px;margin-top:18px;opacity:.75}
 .end .cam{font-size:120px;margin-top:30px}
 /* 사진 서랍 */
-#drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:#fff;border-left:2px solid var(--ink);z-index:40;padding:22px;overflow:auto;transform:translateX(100%);transition:transform .25s ease;font-size:15px}
+#drawer,.drawerX{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:#fff;border-left:2px solid var(--ink);z-index:40;padding:22px;overflow:auto;transform:translateX(100%);transition:transform .25s ease;font-size:15px}
 #drawer.open{transform:none}
 #drawer h3{margin:0 0 6px;font-size:20px}
 #drawer p{color:var(--sub);margin:0 0 12px}
+#drawer.open,.drawerX.open{transform:none}
+.drawerX .close{position:absolute;top:14px;right:14px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px}
+.drawerX .row{display:flex;gap:8px;align-items:center;margin:10px 0}
+.drawerX .add{display:inline-block;font-weight:700;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;background:var(--sun);cursor:pointer}
+.mi{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.mi.wait{border:2px solid #e76f51;background:#fff4ef}
+.mi.hid{opacity:.45}
+.mi .mh{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.mi .mm{margin:6px 0;white-space:pre-wrap;word-break:break-all}
+.mi button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;margin-right:6px}
+.mi button.on{background:var(--ink);color:#fff}
 #drawer .it{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
 #drawer .it img{width:72px;height:54px;object-fit:cover;border-radius:8px}
 #drawer .it input[type=text]{flex:1;font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
@@ -227,7 +239,7 @@ input,textarea{font-family:inherit}
   <div class="chips" id="chips"></div>
   <div class="live" id="live"></div>
   <div id="slides"></div>
-  <div class="tools"><button type="button" id="openDrawer">📷 사진 추가</button><button type="button" id="printBtn">🖨 엽서 인쇄·PDF</button></div>
+  <div class="tools"><button type="button" id="openMod">✅ 엽서 확인</button><button type="button" id="openDrawer">📷 사진 추가</button><button type="button" id="printBtn">🖨 엽서 인쇄·PDF</button><button type="button" id="fsBtn">⛶ 전체 화면</button></div>
   <div class="nav"><span class="pg" id="pg"></span><button type="button" id="prev" aria-label="이전">‹</button><button type="button" id="next" aria-label="다음">›</button></div>
 </div></div>
 
@@ -241,6 +253,15 @@ input,textarea{font-family:inherit}
   <div id="list"></div>
   <button type="button" class="add" id="saveCloud">📤 지금 사진들을 교사 보관함에 저장</button>
   <p id="cloudMsg" style="margin-top:8px"></p>
+</aside>
+
+<aside id="mod" class="drawerX" aria-label="엽서 확인">
+  <button type="button" class="close" id="closeMod">닫기</button>
+  <h3>✅ 엽서 확인</h3>
+  <p>TV에 나가기 전에 엽서를 먼저 보고 고를 수 있어요. 고른 내용은 이 컴퓨터에만 기억됩니다.</p>
+  <div class="row"><input type="checkbox" id="modOn"><label for="modOn">새 엽서는 <b>내가 공개를 눌러야</b> TV에 나오게</label></div>
+  <button type="button" class="add" id="okAll">모두 공개</button>
+  <div id="modList"></div>
 </aside>
 
 <div id="print"></div>
@@ -279,6 +300,7 @@ const TAG = { "출발":"서울랜드 가는 날 아침, 모둠 출발", "점심"
 const $ = s => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 let coverSrc = null, nowSrc = null, seoulAt = null;
+let allMessages = [];
 let seoulPhotos = [], localPhotos = [], messages = [], slides = [], cur = 0;
 
 // ── 무대 크기 맞추기
@@ -293,14 +315,15 @@ function build() {
     const s = el("section", "slide qrS");
     s.append(tteokPile([["purple", 560, 92, 80, -10, true], ["pink", 1290, 88, 80, 10, true]]), el("div", "h2", "친구들의 응원 엽서"));
     const e = el("div", "emptyQ"); const q = new Image(); q.src = CONFIG.writeQR; q.alt = "엽서 쓰기 QR";
-    e.append(q, el("div", "t1", "📱 휴대폰으로 찍고 " + CONFIG.name + "에게 엽서 쓰기!"), el("div", "t2", CONFIG.writeUrl), el("div", "t3", "보낸 엽서는 바로 이 화면에 나타나요"));
+    const n = allMessages.length;
+    e.append(q, el("div", "t1", "📱 휴대폰으로 찍고 " + CONFIG.name + "에게 엽서 쓰기!"), el("div", "t2", CONFIG.writeUrl), el("div", "cnt", n ? "💌 우리 반 친구 " + n + "명이 응원 엽서를 보냈어요!" : "💌 첫 번째 엽서를 기다리고 있어요"));
     s.append(e);
     return s; } });
   slides.push({ key: "cover", step: "출발", make: () => {
     const s = el("section", "slide cover");
     s.append(el("small", null, CONFIG.className + " → 새 학교"), el("h1", null, "다음 역으로 떠나는\n" + CONFIG.name + "에게"));
     s.querySelector("h1").style.whiteSpace = "pre-line";
-    s.append(el("p", null, CONFIG.className + " 친구들이 보내는 응원 엽서"), el("div", "rail"), el("div", "train", "🚆"));
+    s.append(el("p", null, "우리의 여정은 여기서 끝나는 게 아니야 🚆"), el("div", "rail"), el("div", "train", "🚆"));
     if (coverSrc) { const im = new Image(); im.className = "face"; im.alt = CONFIG.name; im.src = coverSrc; s.append(im, el("div", "faceTag", "2026. 3. 입학")); }
     s.append(tteokPile([["pink", 1040, 840, 90, -8, true], ["white", 1130, 860, 76, 10], ["mint", 960, 870, 70, 6]]));
     const t = el("div", "ticket"); t.append(el("span", null, "고천중 1-4"), el("i"), el("span", null, CONFIG.dateText)); s.append(t);
@@ -341,7 +364,7 @@ function build() {
     const s = el("section", "slide end");
     s.append(el("h1", null, CONFIG.name + "야,\n" + CONFIG.className + "은 언제나 네 편이야!"));
     s.querySelector("h1").style.whiteSpace = "pre-line";
-    s.append(el("p", null, "운동장에서도, 교실에서도 " + CONFIG.name + "는 " + CONFIG.name + "!"), el("p", null, "새 학교에서도 지금처럼 밝게, 씩씩하게!"), el("p", null, "새로 시작하는 학교생활을 응원해 · 언제든 놀러 와 🙌"), el("div", "cam", "📸"), el("p", null, "다 같이 사진 찍어요"));
+    s.append(el("p", null, "운동장에서도, 교실에서도 " + CONFIG.name + "는 " + CONFIG.name + "!"), el("p", null, "새 학교에서도 지금처럼 밝게, 씩씩하게!"), el("p", null, "새로 시작하는 학교생활을 응원해 · 언제든 놀러 와 🙌"), el("div", "cam", "📸"), el("p", null, "다 같이 사진 찍어요"), el("div", "fromAll", "FROM. 1학년 4반 친구들과 담임 선생님"));
     s.append(tteokPile([["pink", 120, 780, 150, -8, true], ["purple", 250, 820, 120, 6], ["mint", 190, 690, 110, 10], ["white", 1580, 770, 140, 8, true], ["pink", 1470, 820, 110, -6], ["mint", 1700, 700, 100, -12]]));
     return s; } });
   const box = $("#slides"); box.textContent = "";
@@ -387,6 +410,7 @@ function show() {
 function go(d) { cur = Math.max(0, Math.min(slides.length - 1, cur + d)); show(); }
 $("#prev").onclick = () => go(-1); $("#next").onclick = () => go(1);
 addEventListener("keydown", e => {
+  if ((e.key === "f" || e.key === "F") && !/INPUT|TEXTAREA/.test(e.target.tagName || "")) { toggleFS(); return; }
   if (e.target.closest && e.target.closest("input,textarea")) return;
   if (["ArrowRight","PageDown"," "].includes(e.key)) { e.preventDefault(); go(1); }
   if (["ArrowLeft","PageUp"].includes(e.key)) { e.preventDefault(); go(-1); }
@@ -513,6 +537,43 @@ $("#saveCloud").onclick = async () => {
   $("#saveCloud").disabled = false;
 };
 
+
+// ── 엽서 확인(교사 컴퓨터에만 기억)
+const LS = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+const LSset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let okIds = new Set(LS("fw104_ok") || []), hideIds = new Set(LS("fw104_hide") || []);
+let modOn = LS("fw104_modOn"); if (modOn === null) modOn = true;
+$("#modOn").checked = modOn;
+function applyMod(rebuildList) {
+  messages = allMessages.filter(m => !hideIds.has(m.id) && (!modOn || okIds.has(m.id)));
+  const wait = allMessages.filter(m => modOn && !okIds.has(m.id) && !hideIds.has(m.id)).length;
+  $("#live").textContent = "엽서 " + allMessages.length + "장 · TV 공개 " + messages.length + "장" + (wait ? " · 확인 대기 " + wait : "");
+  $("#openMod").textContent = "✅ 엽서 확인" + (wait ? " (" + wait + ")" : "");
+  build();
+  if (rebuildList !== false || $("#mod").classList.contains("open")) drawMod();
+}
+function drawMod() {
+  const L = $("#modList"); L.textContent = "";
+  if (!allMessages.length) { L.append(el("p", null, "아직 도착한 엽서가 없어요.")); return; }
+  allMessages.slice().reverse().forEach(m => {
+    const hid = hideIds.has(m.id), ok = okIds.has(m.id), wait = modOn && !ok && !hid;
+    const d = el("div", "mi" + (wait ? " wait" : "") + (hid ? " hid" : ""));
+    d.append(el("div", "mh", (m.sticker || "") + " " + (m.from || "") + (wait ? " · 확인 대기" : hid ? " · 숨김" : " · 공개 중")), el("div", "mm", m.msg || ""));
+    const b1 = el("button", ok && !hid ? "on" : "", "공개"); b1.type = "button"; b1.onclick = () => { okIds.add(m.id); hideIds.delete(m.id); save(); };
+    const b2 = el("button", hid ? "on" : "", "숨기기"); b2.type = "button"; b2.onclick = () => { hideIds.add(m.id); okIds.delete(m.id); save(); };
+    d.append(b1, b2); L.append(d);
+  });
+}
+function save() { LSset("fw104_ok", [...okIds]); LSset("fw104_hide", [...hideIds]); applyMod(true); }
+$("#modOn").onchange = e => { modOn = e.target.checked; LSset("fw104_modOn", modOn); applyMod(true); };
+$("#okAll").onclick = () => { allMessages.forEach(m => { if (!hideIds.has(m.id)) okIds.add(m.id); }); save(); };
+$("#openMod").onclick = () => { drawMod(); $("#mod").classList.add("open"); };
+$("#closeMod").onclick = () => $("#mod").classList.remove("open");
+// ── 전체 화면
+function toggleFS() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }
+$("#fsBtn").onclick = toggleFS;
+document.addEventListener("fullscreenchange", () => { $("#fsBtn").textContent = document.fullscreenElement ? "⛶ 창 모드" : "⛶ 전체 화면"; });
+
 // ── 데이터
 function isImg(s) { return typeof s === "string" && /^data:image\/(jpeg|png|webp|gif);base64,/.test(s); }
 async function loadPhotos(db) {
@@ -538,9 +599,9 @@ function start() {
     if (!u) { $("#login").hidden = false; return; }
     $("#login").hidden = true; build(); loadCloud(db).then(() => loadPhotos(db));
     unsub = db.collection(CONFIG.messages).onSnapshot(snap => {
-      messages = snap.docs.map(d => d.data()).sort((a, b) => (a.ts && b.ts ? a.ts.toMillis() - b.ts.toMillis() : 0));
-      $("#live").textContent = "엽서 " + messages.length + "장 · 실시간";
-      build();
+      allMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.ts && b.ts ? a.ts.toMillis() - b.ts.toMillis() : 0));
+      applyMod(false);
+      
     }, err => { $("#live").textContent = err.code === "permission-denied" ? "엽서를 볼 권한이 없는 계정입니다" : "엽서를 불러오지 못했습니다"; });
   });
   $("#loginForm").addEventListener("submit", async e => {

@@ -24,6 +24,8 @@ label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
 label:first-child{margin-top:0}
 input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none}
 textarea{min-height:150px;resize:vertical}
+.hint{margin-top:10px;background:#fff8e1;border:1.5px dashed #e9c46a;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.7;display:flex;flex-direction:column}
+.hint b{font-size:14.5px;margin-bottom:2px}
 input:focus,textarea:focus{border-color:var(--ink)}
 .len{text-align:right;font-size:12px;color:var(--sub);margin-top:4px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -71,6 +73,10 @@ input,textarea{font-family:inherit}
     <label for="msg">승유에게 하고 싶은 말</label>
     <textarea id="msg" maxlength="300" placeholder="함께한 추억, 고마웠던 일, 새 학교에서의 응원 한마디"></textarea>
     <div class="len" id="len">0 / 300</div>
+    <div class="hint"><b>💡 뭐라고 쓸지 막막하다면</b>
+      <span>· 승유와 함께한 가장 기억에 남는 순간은?</span>
+      <span>· 승유의 어떤 모습이 좋았나요?</span>
+      <span>· 새 학교에 가는 승유에게 전하고 싶은 말은?</span></div>
     <div class="preview" id="pv"><span class="stk" id="pvS"></span><div class="to">승유에게</div><div class="msg" id="pvM"></div><div class="from" id="pvF"></div></div>
     <button class="send" id="send" type="button">엽서 보내기</button>
     <div class="err" id="err" role="alert"></div>
