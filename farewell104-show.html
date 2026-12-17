@@ -597,7 +597,7 @@ document.addEventListener("fullscreenchange", () => { $("#fsBtn").textContent = 
 
 
 // ── 배경 음악 (유튜브 임베드)
-const YT_SUGGEST = ["악뮤 후라이의 꿈", "악뮤 200%", "악뮤 Love Lee", "지브리 피아노 모음", "Summer 히사이시 조 피아노", "잔잔한 피아노 브금 1시간", "DAY6 한 페이지가 될 수 있게", "자전거 탄 풍경 너에게 난 나에게 넌", "BTS 봄날", "윤하 사건의 지평선"];
+const YT_SUGGEST = ["악뮤 기쁨, 슬픔, 아름다운 마음", "하츠투하츠 RUDE!", "아일릿 It's Me", "악뮤 후라이의 꿈", "악뮤 200%", "악뮤 Love Lee", "지브리 피아노 모음", "Summer 히사이시 조 피아노", "잔잔한 피아노 브금 1시간", "DAY6 한 페이지가 될 수 있게", "자전거 탄 풍경 너에게 난 나에게 넌", "BTS 봄날", "윤하 사건의 지평선"];
 let ytList = LS("fw104_yt") || [], ytIdx = 0, ytPlayer = null, ytReady = false, ytWant = false;
 function ytParse(u) {
   u = (u || "").trim(); let m;
