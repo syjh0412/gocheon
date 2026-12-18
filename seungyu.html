@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>승유에게 · 1학년 4반 환송회 | 다음 역으로 떠나는 승유에게 · 1학년 4반 환송회</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://syjh0412.github.io/gocheon/fonts/cute.css">
+<style>
+:root{--bg:#F3EEE3;--ink:#23303B;--sub:#6B7680;--rail:#3D6E8C;--rail2:#2C5470;--pt:#E8573A;--sun:#FFD25A;--line:#DCD3C2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2730;font-family:"Gaegu",Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+/* 로그인 */
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:50}
+#login[hidden]{display:none}
+#login form{background:#fff;border:2px solid var(--ink);border-radius:22px;padding:28px;width:min(420px,92vw);box-shadow:6px 6px 0 var(--ink)}
+#login h1{font-size:22px;margin:0 0 4px}
+#login p{margin:0 0 16px;color:var(--sub);font-size:14px}
+#login label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
+#login input{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+#login button{margin-top:16px;width:100%;font-weight:800;font-size:17px;border-radius:14px;padding:12px;border:2px solid var(--ink);background:var(--pt);color:#fff}
+#loginMsg{color:var(--pt);font-weight:700;font-size:14px;min-height:20px;margin-top:10px}
+/* 무대 */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{flex:none;width:1920px;height:1080px;position:relative;background:var(--bg);transform-origin:center center;overflow:hidden}
+.chips{position:absolute;top:28px;left:60px;right:60px;display:flex;gap:12px;z-index:5}
+.chip{border:0;cursor:pointer;font-family:inherit;font-size:28px;font-weight:700;padding:8px 20px;border-radius:999px;background:rgba(35,48,59,.08);color:var(--sub)}
+.chip:hover{background:rgba(35,48,59,.16)}
+.chip.on{background:var(--ink);color:#fff}
+.slide{position:absolute;inset:0;padding:110px 120px 120px;display:none}
+.slide.on{display:block;animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+.nav{position:absolute;bottom:34px;right:60px;display:flex;gap:14px;z-index:6;align-items:center}
+.nav button{width:86px;height:86px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:40px;font-weight:800;line-height:1}
+.nav .pg{font-size:24px;font-weight:700;color:var(--sub);min-width:90px;text-align:right}
+.tools{position:absolute;bottom:40px;left:60px;display:flex;gap:12px;z-index:6}
+.tools button{font-size:20px;font-weight:700;padding:12px 20px;border-radius:14px;border:2px solid var(--ink);background:#fff}
+/* 표지 */
+.cover{background:var(--rail);color:#fff}
+.cover .rail{position:absolute;left:0;right:0;bottom:250px;height:14px;background:repeating-linear-gradient(90deg,#fff 0 60px,transparent 60px 100px);opacity:.35}
+.cover small{font-size:34px;letter-spacing:.12em;opacity:.8}
+.cover h1{font-size:120px;line-height:1.15;margin:30px 0 26px;letter-spacing:-.03em}
+.cover p{font-size:40px;margin:0;opacity:.9}
+.cover .face{position:absolute;right:170px;top:150px;width:370px;height:370px;border-radius:50%;object-fit:cover;object-position:50% 28%;border:12px solid #fff;box-shadow:0 16px 40px rgba(0,0,0,.3);background:#fff}
+.cover .faceTag{position:absolute;right:170px;top:545px;width:394px;text-align:center;font-size:30px;font-weight:700;opacity:.85}
+.cover .face.then{right:560px;top:190px;width:280px;height:280px;border-width:10px}
+.cover .face.now{right:150px;top:150px;width:350px;height:350px;object-fit:contain;background:none;border:0;box-shadow:none}
+.cover .faceTag.then{right:560px;top:490px;width:300px;font-size:26px}
+.cover .faceTag.now{right:150px;top:515px;width:350px;font-size:30px}
+.cover .faceArrow{position:absolute;right:505px;top:290px;font-size:56px;opacity:.85}
+.train{position:absolute;right:140px;bottom:265px;font-size:190px;line-height:1}
+.cover .ticket{position:absolute;left:120px;bottom:120px;display:flex;gap:26px;align-items:center;font-size:34px;font-weight:700}
+.cover .ticket span{background:rgba(255,255,255,.16);padding:10px 26px;border-radius:999px}
+.cover .ticket i{width:240px;border-top:4px dashed rgba(255,255,255,.6)}
+/* 사진 */
+.photo{flex-direction:column;align-items:center}
+.photo.on{display:flex}
+.photo h2,.h2{font-size:64px;margin:0 0 30px;letter-spacing:-.02em;text-align:center}
+.photo .frame{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+.photo img{max-width:100%;max-height:640px;border-radius:18px;border:10px solid #fff;box-shadow:0 18px 40px rgba(0,0,0,.18);transform:rotate(-1.2deg);background:#fff}
+.photo .cap{font-size:34px;font-weight:700;color:var(--sub);margin-top:22px}
+/* 친구들의 말 */
+.quotes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:34px;margin-top:40px}
+.q{background:#fff;border:3px solid var(--ink);border-radius:26px;padding:30px 34px;font-size:46px;font-weight:700;line-height:1.4;box-shadow:8px 8px 0 var(--ink);min-height:230px;display:flex;align-items:center}
+.q:before{content:"“";font-size:90px;color:var(--pt);margin-right:10px;line-height:.6;align-self:flex-start}
+.quotes.withNow{grid-template-columns:300px repeat(3,1fr)!important}
+.nowc{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.nowc img{width:240px;height:240px}
+.nowc .nt{font-size:26px;margin-top:4px;white-space:nowrap}
+.letterS{background:#f3ece0}
+.letterS .paper{position:relative;margin:10px auto 0;width:1500px;box-sizing:border-box;background:#fffdf7;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.12);padding:40px 90px 36px;border-left:10px solid #f6b8b0}
+.letterS .stamp{position:absolute;right:50px;top:36px;width:110px;height:130px;border:5px dashed #e99aae;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:64px;transform:rotate(6deg);background:#fff}
+.letterS .lt{font-family:"Single Day","Gaegu",sans-serif;font-size:58px;margin-bottom:12px}
+.letterS .lb{font-size:39px;line-height:68px;white-space:pre-wrap;word-break:keep-all;padding-right:140px;background:repeating-linear-gradient(transparent 0 65px,#e6dccb 65px 67px,transparent 67px 68px)}
+.letterS .lf{text-align:right;font-size:38px;margin-top:14px;padding-right:20px}
+.emptyQ{text-align:center;margin-top:30px}
+.emptyQ .cnt{display:inline-block;margin-top:22px;font-size:40px;background:#fff3c4;border:3px solid var(--ink);border-radius:999px;padding:8px 36px;box-shadow:5px 5px 0 var(--ink)}
+.emptyQ img{width:380px;height:380px;border:10px solid #fff;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.12);image-rendering:pixelated}
+.emptyQ .t1{font-family:"Single Day","Gaegu",sans-serif;font-size:56px;margin-top:26px}
+.emptyQ .t2{font-size:30px;color:var(--sub);margin-top:6px}
+.emptyQ .t3{font-size:30px;margin-top:10px}
+.miniQ{position:absolute;left:120px;top:84px;display:flex;align-items:center;gap:14px}
+.miniQ img{width:112px;height:112px;border:5px solid #fff;border-radius:10px;image-rendering:pixelated;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.miniQ span{font-size:26px;white-space:pre-line;line-height:1.25}
+.todayS{background:#f7f1e6}
+.todayS .h2{font-family:"Single Day","Gaegu",sans-serif;margin-top:6px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:34px 60px;width:1560px;margin:18px auto 0}
+.tpol{position:relative;background:#fff;padding:16px 16px 0;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.tpol img{display:block;width:100%;height:262px;object-fit:cover}
+.tpol .c{text-align:center;font-size:32px;padding:10px 0 12px}
+.tpol .tape{position:absolute;top:-16px;left:50%;width:130px;height:34px;margin-left:-65px;opacity:.8;transform:rotate(-4deg)}
+.tpol.t0{transform:rotate(-2deg)}.tpol.t1{transform:rotate(1.6deg)}.tpol.t2{transform:rotate(1.2deg)}.tpol.t3{transform:rotate(-1.4deg)}
+.tpol.t0 .tape{background:#ffd45c}.tpol.t1 .tape{background:#a8d8c4}.tpol.t2 .tape{background:#f6b8b0}.tpol.t3 .tape{background:#cdb4e6}
+.vframe{position:relative;width:1300px;margin:24px auto 0;background:#fff;padding:20px;box-shadow:0 12px 30px rgba(0,0,0,.18);transform:rotate(-.8deg)}
+.vframe video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.vframe .tape{position:absolute;top:-18px;left:50%;width:160px;height:38px;margin-left:-80px;background:#ffd45c;opacity:.85;transform:rotate(-3deg);z-index:2}
+.vplay{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:6px solid #fff;background:rgba(35,48,59,.75);color:#fff;font-size:70px;cursor:pointer}
+.tteoks{position:absolute;inset:0;pointer-events:none}
+.tteoks .tk{position:absolute;height:auto}
+.tsay{margin:30px auto 0;text-align:center}
+.tsay .who{font-size:30px;color:var(--sub);margin-bottom:16px}
+.chipsT{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 20px;max-width:1600px;margin:0 auto}
+.tc{font-family:"Single Day","Gaegu",sans-serif;font-size:44px;padding:12px 32px;border:3px solid var(--ink);border-radius:999px;box-shadow:5px 5px 0 var(--ink);background:#fff3c4}
+.tc.c1{background:#dff1ea;transform:rotate(1.5deg)}.tc.c2{background:#ffe0dc;transform:rotate(-1.2deg)}.tc.c3{background:#e3eefb;transform:rotate(1deg)}.tc.c0{transform:rotate(-1.5deg)}
+.qnote{text-align:center;font-size:26px;color:var(--sub);margin-top:22px}
+/* 엽서 */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:10px;height:760px}
+.pc{border-radius:24px;padding:34px 40px 30px;position:relative;display:flex;flex-direction:column;box-shadow:0 10px 0 rgba(0,0,0,.08);border:2px solid rgba(0,0,0,.08);overflow:hidden}
+.pc .stk{position:absolute;right:28px;top:20px;font-size:66px}
+.pc .to{font-size:32px;font-weight:700;opacity:.6}
+.pc .msg{flex:1;font-size:46px;line-height:1.45;white-space:pre-wrap;word-break:break-word;margin:12px 80px 10px 0;overflow:hidden}
+.pc .from{text-align:right;font-size:38px;font-weight:800}
+.pc.small .msg{font-size:32px}
+.pc.tiny .msg{font-size:25px}
+.empty{font-size:44px;color:var(--sub);text-align:center;margin-top:240px}
+.live{position:absolute;top:34px;right:60px;font-size:22px;font-weight:700;color:#2E7D5B;z-index:6}
+/* 마무리 */
+.end{background:var(--sun);text-align:center;display:none;flex-direction:column;align-items:center;justify-content:center}
+.end.on{display:flex}
+.end h1{font-size:110px;margin:0 0 30px;letter-spacing:-.03em;line-height:1.2}
+.end p{font-size:46px;margin:0 0 16px;font-weight:600}
+.end .fromAll{font-size:32px;margin-top:18px;opacity:.75}
+.end .cam{font-size:120px;margin-top:30px}
+/* 사진 서랍 */
+#drawer,.drawerX{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:#fff;border-left:2px solid var(--ink);z-index:40;padding:22px;overflow:auto;transform:translateX(100%);transition:transform .25s ease;font-size:15px}
+#drawer.open{transform:none}
+#drawer h3{margin:0 0 6px;font-size:20px}
+#drawer p{color:var(--sub);margin:0 0 12px}
+#drawer.open,.drawerX.open{transform:none}
+.drawerX .close{position:absolute;top:14px;right:14px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px}
+.drawerX .row{display:flex;gap:8px;align-items:center;margin:10px 0}
+.drawerX .add{display:inline-block;font-weight:700;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;background:var(--sun);cursor:pointer}
+#ytBox{margin-top:10px;width:100%;aspect-ratio:16/9;background:#111;border-radius:10px;overflow:hidden}
+#ytBox iframe,#ytPlayer{width:100%;height:100%}
+.ytCtl button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-weight:700}
+.yi{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:6px 0}
+.yi.now{border:2px solid var(--ink);background:#fff8e1}
+.yi span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yi button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px}
+#ytSearch a{display:inline-block;margin:4px 6px 0 0;padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:inherit;text-decoration:none;background:#fff}
+.mi{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.mi.wait{border:2px solid #e76f51;background:#fff4ef}
+.mi.hid{opacity:.45}
+.mi .mh{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.mi .mm{margin:6px 0;white-space:pre-wrap;word-break:break-all}
+.mi button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;margin-right:6px}
+.mi button.on{background:var(--ink);color:#fff}
+#drawer .it{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
+#drawer .it img{width:72px;height:54px;object-fit:cover;border-radius:8px}
+#drawer .it input[type=text]{flex:1;font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+#drawer .it button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px}
+#drawer .row{display:flex;gap:8px;align-items:center;margin:10px 0}
+#drawer .close{position:absolute;top:14px;right:14px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px}
+#drawer .add{display:inline-block;font-weight:700;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;background:var(--sun);cursor:pointer}
+/* 인쇄 */
+#print{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{overflow:visible;background:#f7f1e6;height:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #viewport,#drawer,#login,#chips{display:none!important}
+  #print{display:block;font-family:"Gaegu",Pretendard,"Malgun Gothic",sans-serif;font-weight:700;color:#23303b}
+  #print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print .pg{position:relative;width:210mm;height:296mm;box-sizing:border-box;padding:16mm 15mm;overflow:hidden;break-after:page;background:#f7f1e6}
+  #print .pg:last-child{break-after:auto}
+  #print .pg.msgs{height:auto;min-height:296mm;overflow:visible;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  #print .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(35,48,59,.08) 1.2px,transparent 1.4px);background-size:7mm 7mm}
+  #print .ttl{position:relative;font-family:"Single Day","Gaegu",sans-serif;font-weight:400;font-size:30pt;text-align:center;margin:0 0 2mm}
+  #print .sub{position:relative;text-align:center;font-size:12pt;color:#6b7680;margin:0 0 7mm}
+  #print .deco{position:absolute;font-size:22pt}
+  /* 표지 */
+  #print .cv{background:#3f6f8f;color:#fff;text-align:center}
+  #print .cv .dots{background-image:radial-gradient(rgba(255,255,255,.14) 1.2px,transparent 1.4px)}
+  #print .cv .small{position:relative;font-size:14pt;letter-spacing:.1em;opacity:.85;margin-top:14mm}
+  #print .cv .big{position:relative;font-family:"Single Day","Gaegu",sans-serif;font-weight:400;font-size:44pt;line-height:1.25;margin:6mm 0 10mm}
+  #print .cv .face{position:relative;display:block;margin:0 auto;width:78mm;height:78mm;border-radius:50%;object-fit:cover;object-position:50% 28%;border:4mm solid #fff;box-shadow:0 0 0 2mm #ffd45c}
+  #print .cv .tag{position:relative;display:inline-block;margin-top:6mm;background:#ffd45c;color:#23303b;border-radius:99px;padding:1.5mm 7mm;font-size:13pt}
+  #print .cv .ticket{position:absolute;left:15mm;right:15mm;bottom:22mm;display:flex;align-items:center;gap:5mm;font-size:14pt}
+  #print .cv .ticket span{background:rgba(255,255,255,.18);border-radius:99px;padding:2mm 6mm}
+  #print .cv .ticket i{flex:1;border-top:1mm dashed rgba(255,255,255,.6)}
+  #print .cv .rail{position:absolute;left:0;right:0;bottom:42mm;height:2.5mm;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 12mm,transparent 12mm 20mm)}
+  #print .cv .train{position:absolute;right:20mm;bottom:44mm;font-size:40pt}
+  #print .cv .duo{position:relative;display:flex;align-items:center;justify-content:center;gap:6mm}
+  #print .cv .duo .face{width:62mm;height:62mm}
+  #print .cv .duo .face.nowp{object-fit:contain;border:0;box-shadow:none;width:70mm;height:70mm}
+  #print .cv .duo .arr{font-size:26pt;opacity:.85}
+  #print .nowp{position:absolute;right:16mm;top:44mm;width:58mm;text-align:center;transform:rotate(3deg)}
+  #print .nowp img{width:52mm;height:52mm}
+  #print .nowp .nt{font-size:12pt;margin-top:1mm}
+  #print .bub{max-width:105mm!important}
+  #print .bub:nth-child(2){align-self:flex-start!important;margin-left:14mm}
+  #print .bub:nth-child(3){align-self:flex-start!important;margin-left:30mm}
+  #print .tkp{position:absolute;height:auto}
+  #print .letp .paper{position:relative;margin:10mm 2mm 0;min-height:200mm;background:#fffdf7;border-left:2.5mm solid #f6b8b0;border-radius:4mm;padding:12mm 16mm;box-shadow:0 1mm 4mm rgba(0,0,0,.12)}
+  #print .letp .stamp{position:absolute;right:10mm;top:8mm;width:20mm;height:24mm;border:1mm dashed #e99aae;border-radius:2mm;display:flex;align-items:center;justify-content:center;font-size:20pt;transform:rotate(6deg);background:#fff}
+  #print .letp .lt{font-family:"Single Day","Gaegu",sans-serif;font-weight:400;font-size:24pt;margin-bottom:4mm}
+  #print .letp .lb{font-size:16pt;line-height:12mm;white-space:pre-wrap;word-break:keep-all;padding-right:22mm;background:repeating-linear-gradient(transparent 0 11.4mm,#e6dccb 11.4mm 11.8mm,transparent 11.8mm 12mm)}
+  #print .letp .lf{text-align:right;font-size:15pt;margin-top:4mm}
+  /* 사진 앨범 */
+  #print .album{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9mm 8mm;padding:2mm 3mm}
+  #print .pol{position:relative;background:#fff;padding:3mm 3mm 0;box-shadow:0 1mm 2.5mm rgba(0,0,0,.18);break-inside:avoid}
+  #print .pol:nth-child(4n+1){transform:rotate(-2.2deg)}
+  #print .pol:nth-child(4n+2){transform:rotate(1.8deg)}
+  #print .pol:nth-child(4n+3){transform:rotate(1.4deg)}
+  #print .pol:nth-child(4n){transform:rotate(-1.6deg)}
+  #print .pol img{display:block;width:100%;height:52mm;object-fit:cover}
+  #print .pol .c{text-align:center;font-size:12.5pt;padding:2.5mm 1mm 3mm;min-height:6mm}
+  #print .pol .tape{position:absolute;top:-3.5mm;left:50%;width:24mm;height:7mm;margin-left:-12mm;opacity:.75;transform:rotate(-4deg)}
+  #print .pol:nth-child(3n+1) .tape{background:#ffd45c}
+  #print .pol:nth-child(3n+2) .tape{background:#a8d8c4}
+  #print .pol:nth-child(3n) .tape{background:#f6b8b0}
+  /* 친구들 말 */
+  #print .bubbles{position:relative;display:flex;flex-direction:column;gap:8mm;margin-top:8mm}
+  #print .bub{position:relative;align-self:flex-start;max-width:130mm;background:#fff;border:.7mm solid #23303b;border-radius:8mm;padding:6mm 9mm;font-size:18pt;box-shadow:1.5mm 1.5mm 0 #23303b}
+  #print .bub:nth-child(2){align-self:flex-end;background:#fff3c4}
+  #print .bub:nth-child(3){align-self:center;background:#dff1ea}
+  #print .tsay{position:relative;display:block;box-shadow:none;margin:14mm auto 0;width:170mm;text-align:center;background:#fffaf0;border:.7mm dashed #23303b;border-radius:6mm;padding:7mm 6mm}
+  #print .tsay .who{font-size:13pt;color:#6b7680}
+  #print .tsay .chipsT{gap:4mm;margin-top:4mm}
+  #print .tsay .tc{font-weight:400;font-size:17pt;padding:2mm 6mm;border-width:.6mm;box-shadow:1mm 1mm 0 #23303b}
+  /* 엽서 */
+  #print .cards{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:5mm 6mm;align-items:start;height:auto;margin:0}
+  #print .pc{break-inside:avoid;margin:0;padding:5mm 6mm 4mm;border-radius:4mm;border:.4mm solid rgba(35,48,59,.15);box-shadow:none;display:block;min-height:0;transform:none}
+  #print .pc .stk{position:absolute;font-size:18pt;right:4mm;top:3mm}
+  #print .pc .to{font-size:9.5pt;opacity:.6}
+  #print .pc .msg{font-size:12.5pt!important;line-height:1.5;margin:1.5mm 9mm 2mm 0;overflow:visible}
+  #print .pc .from{font-size:11.5pt;text-align:right}
+  /* 마지막 */
+  #print .endp{background:#ffd45c;text-align:center;display:flex;flex-direction:column;justify-content:center}
+  #print .endp .big{position:relative;font-family:"Single Day","Gaegu",sans-serif;font-weight:400;font-size:34pt;line-height:1.35;margin:0 0 10mm}
+  #print .endp p{position:relative;font-size:16pt;margin:0 0 3mm}
+  #print .endp .heart{position:relative;margin:10mm auto 0;max-width:150mm;background:#fff;padding:3mm 3mm 0;transform:rotate(-1.5deg);box-shadow:0 1mm 3mm rgba(0,0,0,.2)}
+  #print .endp .heart img{display:block;width:100%;max-height:85mm;object-fit:cover}
+  #print .endp .heart .c{font-size:12.5pt;padding:2.5mm 0 3mm}
+}
+*{font-synthesis:none}
+body,input,textarea,button{font-weight:700}
+h1,h2,.h2,.chip,.end p,.cover p,.cover small{font-family:"Single Day","Gaegu",sans-serif!important;font-weight:400!important}
+input,textarea{font-family:inherit}
+#login{display:none!important}
+.tools > button:not(#fsBtn):not(#printBtn){display:none!important}
+#live{display:none!important}
+#vload{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#3f6f8f;color:#fff;font-family:"Gaegu",sans-serif;font-weight:700;text-align:center;padding:20px}
+#vload .t{font-family:"Single Day","Gaegu",sans-serif;font-size:34px;margin:14px 0}
+#vload .s{font-size:18px;opacity:.85}
+#rot{display:none}
+@media (orientation:portrait) and (max-width:820px){#rot{display:block;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#fff3c4;color:#23303b;border:2px solid #23303b;border-radius:999px;padding:8px 16px;font:700 15px "Gaegu",sans-serif;white-space:nowrap}}
+</style>
+</head>
+<body>
+<div id="vload"><div style="font-size:60px">🚆</div><div class="t">승유에게 가는 기차가 출발하고 있어요…</div><div class="s" id="vmsg">사진과 영상을 불러오는 중이에요 (조금 걸릴 수 있어요)</div></div>
+<div id="rot">📱 휴대폰을 가로로 돌려서 보면 더 크게 보여요</div>
+<div id="login">
+  <form id="loginForm" autocomplete="on">
+    <h1>🚆 승유 환송회 화면</h1>
+    <p>교사 계정으로 로그인하면 친구들의 엽서와 사진이 보입니다.</p>
+    <label for="em">교사 계정 이메일</label>
+    <input id="em" type="email" autocomplete="username" value="teacher@gocheon.school" required>
+    <label for="pw">비밀번호</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button type="submit" id="loginBtn">환송회 시작</button>
+    <div id="loginMsg" role="alert"></div>
+  </form>
+</div>
+
+<div id="viewport"><div id="stage">
+  <div class="chips" id="chips"></div>
+  <div class="live" id="live"></div>
+  <div id="slides"></div>
+  <div class="tools"><button type="button" id="openMod">✅ 엽서 확인</button><button type="button" id="openDrawer">📷 사진 추가</button><button type="button" id="printBtn">🖨 엽서 인쇄·PDF</button><button type="button" id="musicBtn">🎵 음악</button><button type="button" id="fsBtn">⛶ 전체 화면</button></div>
+  <div class="nav"><span class="pg" id="pg"></span><button type="button" id="prev" aria-label="이전">‹</button><button type="button" id="next" aria-label="다음">›</button></div>
+</div></div>
+
+<aside id="drawer" aria-label="사진 추가">
+  <button type="button" class="close" id="closeDrawer">닫기</button>
+  <h3>📷 사진 추가</h3>
+  <p>이 컴퓨터에 있는 사진을 슬라이드에 넣습니다. 아래 '교사 보관함에 저장'을 누르기 전에는 어디에도 올라가지 않습니다.</p>
+  <label class="add">사진 고르기<input type="file" id="files" accept="image/*" multiple hidden></label>
+  <label class="add">표지 사진 고르기<input type="file" id="coverFile" accept="image/*" hidden></label>
+  <div class="row"><input type="checkbox" id="localFirst" checked><label for="localFirst">서울랜드 사진보다 앞에 보여 주기</label></div>
+  <div id="list"></div>
+  <button type="button" class="add" id="saveCloud">📤 지금 사진들을 교사 보관함에 저장</button>
+  <p id="cloudMsg" style="margin-top:8px"></p>
+</aside>
+
+<aside id="mod" class="drawerX" aria-label="엽서 확인">
+  <button type="button" class="close" id="closeMod">닫기</button>
+  <h3>✅ 엽서 확인</h3>
+  <p>TV에 나가기 전에 엽서를 먼저 보고 고를 수 있어요. 고른 내용은 이 컴퓨터에만 기억됩니다.</p>
+  <div class="row"><input type="checkbox" id="modOn"><label for="modOn">새 엽서는 <b>내가 공개를 눌러야</b> TV에 나오게</label></div>
+  <button type="button" class="add" id="okAll">모두 공개</button>
+  <div id="modList"></div>
+</aside>
+
+<aside id="music" class="drawerX" aria-label="배경 음악">
+  <button type="button" class="close" id="closeMusic">닫기</button>
+  <h3>🎵 배경 음악 (유튜브)</h3>
+  <p>유튜브에서 곡을 찾아 주소를 복사해 붙여 넣으세요. 목록은 이 컴퓨터에 기억되고, 창을 닫아도 음악은 계속 나와요.</p>
+  <div class="row"><input type="text" id="ytUrl" placeholder="유튜브 주소 붙여넣기 (youtu.be/… 또는 재생목록)" style="flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px"><button type="button" class="add" id="ytAdd">추가</button></div>
+  <p id="ytMsg" style="color:#c0392b;margin:4px 0"></p>
+  <div id="ytList"></div>
+  <div class="row ytCtl"><button type="button" id="ytPlay">▶ 재생</button><button type="button" id="ytNext">⏭ 다음 곡</button><label style="display:flex;align-items:center;gap:6px">🔈<input type="range" id="ytVol" min="0" max="100" value="40"></label></div>
+  <div id="ytBox"><div id="ytPlayer"></div></div>
+  <p style="margin-top:12px"><b>찾아보기</b> (누르면 유튜브 검색이 새 탭으로 열려요)</p>
+  <div id="ytSearch"></div>
+</aside>
+
+<div id="print"></div>
+
+<script>
+// ── 설정
+const CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyBmZriQ9JltxcsfYVAv8Fu3Vn3hnXSw7io",
+    authDomain: "seoulland-9a6f8.firebaseapp.com",
+    projectId: "seoulland-9a6f8",
+    storageBucket: "seoulland-9a6f8.firebasestorage.app",
+    messagingSenderId: "323755915209",
+    appId: "1:323755915209:web:f0d3554389aadf32e25a18"
+  },
+  name: "승유",
+  className: "1학년 4반",
+  dateText: "2026. 12. 18.",
+  messages: "farewell104",
+  photoClass: 4, photoGroup: 1,          // 서울랜드 체험학습 4반 1모둠 사진
+  quotes: ["모든 친구에게\n친하게 대해 줌", "옆에서 웃게 해 주고\n같이 웃어 줌", "청소를\n열심히 했다"],
+  perPage: 4,
+  writeUrl: "syjh0412.github.io/gocheon/farewell104.html",
+  writeQR: "data:image/png;base64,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",
+  letter: "승유야,\n힘든 축구 연습을 마치고 와서도 교실에서는 늘 밝게 웃던 네 모습이 선생님은 참 기특했어. 몸이 지친 날에도 성실하게 생활하려고 애쓰는 게 보여서, 그게 얼마나 대단한 일인지 꼭 말해 주고 싶었단다.\n과학 시간마다 누구보다 크게 대답하며 즐겁게 참여해 준 덕분에 수업이 더 신났어. 그 모습이 정말 예뻤어.\n만정중에 가서도 지금처럼 밝고 성실한 승유라면 분명 잘해낼 거야. 선생님은 언제나 너를 응원할게. 보고 싶을 거야!",
+  letterFrom: "신연쌤이~",
+  teacherSays: ["과학을 좋아하는 과학천재 🔬", "운동장을 누비는 축구 실력자 ⚽", "운동이라면 뭐든 척척 💪", "과학 시간 대답왕 🙋", "반을 웃게 하는 분위기 메이커 😄"],  // 선생님이 본 모습
+  hideSeoul: [1, 2],  // 서울랜드 사진 중 뺄 것(0부터 셈, 시간순): 다른 반이 섞인 2·3번째 사진
+};
+const COLORS = { sun:"#FFE9A3", sky:"#CFE6F5", mint:"#CDEFD9", peach:"#FFD6C7", lilac:"#E3D9F7" };
+const TAG = { "출발":"서울랜드 가는 날 아침, 모둠 출발", "점심":"서울랜드에서 함께한 점심", "도착":"무사히 도착!", "미션":"모둠 미션", "자유":"서울랜드에서" };
+
+const $ = s => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+let coverSrc = null, nowSrc = null, seoulAt = null;
+let allMessages = [], todayPhotos = [], todayVideo = null;
+let seoulPhotos = [], localPhotos = [], messages = [], slides = [], cur = 0;
+
+// ── 무대 크기 맞추기
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $("#stage").style.transform = "scale(" + s + ")"; }
+addEventListener("resize", fit); fit();
+
+// ── 슬라이드 만들기
+function build() {
+  const keep = slides[cur] ? slides[cur].key : null;
+  slides = [];
+  if (!window.VIEWER) slides.push({ key: "qr", step: "엽서 쓰기", make: () => {
+    const s = el("section", "slide qrS");
+    s.append(tteokPile([["purple", 560, 92, 80, -10, true], ["pink", 1290, 88, 80, 10, true]]), el("div", "h2", "친구들의 응원 엽서"));
+    const e = el("div", "emptyQ"); const q = new Image(); q.src = CONFIG.writeQR; q.alt = "엽서 쓰기 QR";
+    const n = allMessages.length;
+    e.append(q, el("div", "t1", "📱 휴대폰으로 찍고 " + CONFIG.name + "에게 엽서 쓰기!"), el("div", "t2", CONFIG.writeUrl), el("div", "cnt", n ? "💌 우리 반 친구 " + n + "명이 응원 엽서를 보냈어요!" : "💌 첫 번째 엽서를 기다리고 있어요"));
+    s.append(e);
+    return s; } });
+  slides.push({ key: "cover", step: "출발", make: () => {
+    const s = el("section", "slide cover");
+    s.append(el("small", null, CONFIG.className + " → 새 학교"), el("h1", null, "다음 역으로 떠나는\n" + CONFIG.name + "에게"));
+    s.querySelector("h1").style.whiteSpace = "pre-line";
+    s.append(el("p", null, "우리의 여정은 여기서 끝나는 게 아니야 🚆"), el("div", "rail"), el("div", "train", "🚆"));
+    if (coverSrc) { const im = new Image(); im.className = "face"; im.alt = CONFIG.name; im.src = coverSrc; s.append(im, el("div", "faceTag", "2026. 3. 입학")); }
+    s.append(tteokPile([["pink", 1040, 840, 90, -8, true], ["white", 1130, 860, 76, 10], ["mint", 960, 870, 70, 6]]));
+    const t = el("div", "ticket"); t.append(el("span", null, "고천중 1-4"), el("i"), el("span", null, CONFIG.dateText)); s.append(t);
+    return s; } });
+  // seoulAt: 미리 넣은 사진 중 몇 번째 앞에 서울랜드 사진을 끼울지(시간 순서 맞추기)
+  const at = seoulAt != null ? Math.min(seoulAt, localPhotos.length) : null;
+  const photos = at != null ? localPhotos.slice(0, at).concat(seoulPhotos, localPhotos.slice(at))
+    : $("#localFirst").checked ? localPhotos.concat(seoulPhotos) : seoulPhotos.concat(localPhotos);
+  photos.forEach((p, i) => slides.push({ key: "ph" + p.id, step: "함께한 시간", make: () => {
+    const s = el("section", "slide photo");
+    s.append(el("h2", null, i === 0 ? "우리가 함께한 2026년" : "함께한 순간"));
+    const f = el("div", "frame"); const im = new Image(); im.alt = p.cap || "학급 사진"; im.src = p.src; f.append(im); s.append(f);
+    if (p.cap) s.append(el("div", "cap", p.cap));
+    return s; } }));
+  slides.push({ key: "quotes", step: "우리가 본 " + CONFIG.name, make: () => {
+    const s = el("section", "slide"); s.append(el("div", "h2", "우리가 본 " + CONFIG.name));
+    const g = el("div", "quotes" + (nowSrc ? " withNow" : "")); if (nowSrc) { const d = el("div", "nowc"); const im = new Image(); im.src = nowSrc; im.alt = "지금의 " + CONFIG.name + " (그림)"; d.append(im, el("div", "nt", "요즘 " + CONFIG.name + " · 스포츠머리!")); g.append(d); }
+    CONFIG.quotes.forEach(q => { const d = el("div", "q"); const t = el("span", null, q); t.style.whiteSpace = "pre-line"; d.append(t); g.append(d); });
+    s.append(g, el("div", "qnote", "올해 학급 설문에서 친구들이 남긴 말"));
+    if (CONFIG.teacherSays && CONFIG.teacherSays.length) { const tb = el("div", "tsay"); tb.append(el("div", "who", "선생님이 본 " + CONFIG.name)); const w = el("div", "chipsT"); CONFIG.teacherSays.forEach((t, i) => w.append(el("span", "tc c" + (i % 4), t))); tb.append(w); s.append(tb); }
+    return s; } });
+  const pages = Math.max(1, Math.ceil(messages.length / CONFIG.perPage));
+  for (let i = 0; i < pages; i++) slides.push({ key: "msg" + i, step: "응원 엽서", make: () => {
+    const s = el("section", "slide");
+    s.append(tteokPile([["purple", 560, 92, 80, -10, true], ["pink", 1290, 88, 80, 10, true]]));
+    s.append(el("div", "h2", "친구들의 응원 엽서" + (pages > 1 ? "  " + (i + 1) + "/" + pages : "")));
+    const chunk = messages.slice(i * CONFIG.perPage, (i + 1) * CONFIG.perPage);
+    if (!chunk.length) { const e = el("div", "emptyQ"); const q = new Image(); q.src = CONFIG.writeQR; q.alt = "엽서 쓰기 QR"; e.append(q, el("div", "t1", "📱 휴대폰으로 찍고 승유에게 엽서 쓰기!"), el("div", "t2", CONFIG.writeUrl), el("div", "t3", "보낸 엽서는 바로 이 화면에 나타나요")); s.append(e); return s; }
+    { const m = el("div", "miniQ"); const q = new Image(); q.src = CONFIG.writeQR; q.alt = "엽서 쓰기 QR"; m.append(q, el("span", null, "📱 아직 안 썼다면\n여기로!")); s.append(m); }
+    const g = el("div", "cards"); chunk.forEach(m => g.append(card(m))); s.append(g); return s; } });
+  for (let i = 0; i < todayPhotos.length; i += 4) {
+    const chunk = todayPhotos.slice(i, i + 4), n = i / 4;
+    slides.push({ key: "today" + n, step: "오늘의 우리", make: () => {
+      const s = el("section", "slide todayS");
+      s.append(el("div", "h2", n ? "📸 오늘의 1학년 4반 (이어서)" : "📸 2026. 12. 18. 오늘의 1학년 4반"));
+      const g = el("div", "tgrid");
+      chunk.forEach((ph, k) => { const d = el("div", "tpol t" + k); const im = new Image(); im.src = ph.src; im.alt = ph.cap; d.append(el("span", "tape"), im, el("div", "c", ph.cap)); g.append(d); });
+      s.append(g, tteokPile(n ? [["mint", 60, 900, 110, -8, true], ["pink", 1760, 70, 100, 10, true], ["white", 1770, 880, 90, 6]] : [["pink", 40, 860, 110, -8, true], ["purple", 70, 760, 80, 10], ["mint", 1760, 60, 100, 12, true]]));
+      return s; } });
+  }
+  if (todayVideo) slides.push({ key: "video", step: "오늘의 우리", make: () => {
+    const s = el("section", "slide todayS videoS");
+    s.append(el("div", "h2", "🎬 1학년 4반이 " + CONFIG.name + "에게"));
+    const f = el("div", "vframe"); const v = document.createElement("video");
+    v.src = todayVideoUrl(); v.controls = true; v.playsInline = true; v.preload = "auto"; v.id = "todayVid";
+    v.addEventListener("play", () => { try { if (ytPlayer && ytReady && ytPlayer.getPlayerState() === 1) { ytPlayer.pauseVideo(); v.dataset.ytWas = "1"; } } catch (e) {} });
+    v.addEventListener("ended", flushBuild);
+    v.addEventListener("ended", () => { try { if (v.dataset.ytWas && ytPlayer && ytReady) { ytPlayer.playVideo(); v.dataset.ytWas = ""; } } catch (e) {} });
+    const pb = el("button", "vplay", "▶"); pb.type = "button"; pb.setAttribute("aria-label", "영상 재생"); pb.onclick = () => { v.play(); };
+    v.addEventListener("play", () => pb.hidden = true); v.addEventListener("pause", () => pb.hidden = false);
+    f.append(el("span", "tape"), v, pb); s.append(f, tteokPile([["pink", 60, 860, 110, -8, true], ["mint", 1760, 70, 100, 10, true], ["purple", 1770, 880, 90, 6]]));
+    return s; } });
+  if (CONFIG.letter) slides.push({ key: "letter", step: "선생님 편지", make: () => {
+    const s = el("section", "slide letterS");
+    const paper = el("div", "paper"); paper.append(el("div", "stamp", "🚆"), el("div", "lt", "선생님이 " + CONFIG.name + "에게"));
+    const b = el("div", "lb", CONFIG.letter); paper.append(b, el("div", "lf", CONFIG.letterFrom || ""));
+    s.append(paper, tteokPile([["white", 70, 830, 120, -8, true], ["pink", 170, 870, 90, 8], ["mint", 1730, 840, 110, 10, true]]));
+    return s; } });
+  slides.push({ key: "end", step: "다시 만나요", make: () => {
+    const s = el("section", "slide end");
+    s.append(el("h1", null, CONFIG.name + "야,\n" + CONFIG.className + "은 언제나 네 편이야!"));
+    s.querySelector("h1").style.whiteSpace = "pre-line";
+    s.append(el("p", null, "운동장에서도, 교실에서도 " + CONFIG.name + "는 " + CONFIG.name + "!"), el("p", null, "새 학교에서도 지금처럼 밝게, 씩씩하게!"), el("p", null, "새로 시작하는 학교생활을 응원해 · 언제든 놀러 와 🙌"), el("div", "cam", "📸"), el("p", null, "다 같이 사진 찍어요"), el("div", "fromAll", "FROM. 1학년 4반 친구들과 담임 선생님"));
+    s.append(tteokPile([["pink", 120, 780, 150, -8, true], ["purple", 250, 820, 120, 6], ["mint", 190, 690, 110, 10], ["white", 1580, 770, 140, 8, true], ["pink", 1470, 820, 110, -6], ["mint", 1700, 700, 100, -12]]));
+    return s; } });
+  const box = $("#slides"); box.textContent = "";
+  slides.forEach(sl => { sl.node = sl.make(); box.append(sl.node); });
+  const k = slides.findIndex(sl => sl.key === keep); cur = k >= 0 ? k : Math.min(cur, slides.length - 1);
+  show();
+}
+
+// ── 꿀떡 그림 (색: 분홍·보라·하늘·흰)
+const TTEOK = { pink: ["#f8bccb", "#e99aae"], purple: ["#cdb4e6", "#ac8fcf"], mint: ["#bfe3e6", "#93c9cf"], white: ["#fbf6ee", "#e2d6c4"] };
+function tteokSrc(c, face) {
+  const [f, d] = TTEOK[c] || TTEOK.pink;
+  const fc = face ? '<circle cx="40" cy="62" r="3.2" fill="#3a2e2a"/><circle cx="60" cy="62" r="3.2" fill="#3a2e2a"/><path d="M45 69 Q50 74 55 69" stroke="#3a2e2a" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="33" cy="69" rx="5" ry="3" fill="#f08a96" opacity=".55"/><ellipse cx="67" cy="69" rx="5" ry="3" fill="#f08a96" opacity=".55"/>' : "";
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+    + '<ellipse cx="50" cy="91" rx="34" ry="5" fill="rgba(0,0,0,.12)"/>'
+    + '<path d="M50 20 C70 20 88 38 88 62 C88 80 72 90 50 90 C28 90 12 80 12 62 C12 38 30 20 50 20 Z" fill="' + f + '"/>'
+    + '<path d="M50 22 C38 34 30 52 32 88 M50 22 C62 34 70 52 68 88 M50 22 C24 36 14 54 18 78 M50 22 C76 36 86 54 82 78" stroke="' + d + '" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/>'
+    + '<path d="M42 22 C44 12 56 12 58 22 C55 26 45 26 42 22 Z" fill="' + d + '"/>'
+    + '<ellipse cx="34" cy="40" rx="8" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 34 40)"/>'
+    + fc + '</svg>';
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+function tteokPile(list) { // list: [color, x, y, size, rotate, face]
+  const box = el("div", "tteoks");
+  list.forEach(([c, x, y, z, r, face]) => { const im = new Image(); im.src = tteokSrc(c, face); im.alt = ""; im.className = "tk"; Object.assign(im.style, { left: x + "px", top: y + "px", width: z + "px", transform: "rotate(" + r + "deg)" }); box.append(im); });
+  return box;
+}
+function card(m) {
+  const d = el("div", "pc"); d.style.background = COLORS[m.color] || COLORS.sun;
+  const len = String(m.msg || "").length; if (len > 170) d.classList.add("tiny"); else if (len > 100) d.classList.add("small");
+  d.append(el("span", "stk", m.sticker || ""), el("div", "to", CONFIG.name + "에게"), el("div", "msg", m.msg || ""), el("div", "from", "- " + (m.from || "")));
+  return d;
+}
+function show() {
+  slides.forEach((sl, i) => sl.node.classList.toggle("on", i === cur));
+  document.querySelectorAll("#slides video").forEach(v => { if (!v.closest(".slide.on")) v.pause(); });
+  if (pendingBuild && !(slides[cur] && slides[cur].key === "video")) flushBuild();
+  $("#chips").style.visibility = slides[cur] && slides[cur].key === "qr" ? "hidden" : "";
+  const steps = [...new Set(slides.filter(s => s.key !== "qr").map(s => s.step))], now = slides[cur] ? slides[cur].step : "";
+  const c = $("#chips"); c.textContent = ""; steps.forEach((s, i) => { const b = el("button", "chip" + (s === now ? " on" : ""), (i + 1) + ". " + s); b.type = "button"; b.onclick = () => { cur = slides.findIndex(x => x.step === s); show(); }; c.append(b); });
+  $("#pg").textContent = (cur + 1) + " / " + slides.length;
+  // 긴 엽서는 칸에 맞을 때까지 글씨를 줄임
+  if (slides[cur]) slides[cur].node.querySelectorAll(".pc .msg").forEach(m => { m.style.fontSize = ""; let f = parseFloat(getComputedStyle(m).fontSize); while (m.scrollHeight > m.clientHeight + 1 && f > 18) { f -= 2; m.style.fontSize = f + "px"; } });
+}
+function go(d) { cur = Math.max(0, Math.min(slides.length - 1, cur + d)); show(); }
+$("#prev").onclick = () => go(-1); $("#next").onclick = () => go(1);
+addEventListener("keydown", e => {
+  if ((e.key === "f" || e.key === "F") && !/INPUT|TEXTAREA/.test(e.target.tagName || "")) { toggleFS(); return; }
+  if (e.target.closest && e.target.closest("input,textarea")) return;
+  if (["ArrowRight","PageDown"," "].includes(e.key)) { e.preventDefault(); go(1); }
+  if (["ArrowLeft","PageUp"].includes(e.key)) { e.preventDefault(); go(-1); }
+});
+
+// ── 사진 서랍 (로컬 사진은 업로드하지 않음)
+$("#openDrawer").onclick = () => $("#drawer").classList.add("open");
+$("#closeDrawer").onclick = () => $("#drawer").classList.remove("open");
+$("#localFirst").onchange = build;
+$("#files").onchange = e => {
+  [...e.target.files].forEach(f => localPhotos.push({ id: "l" + Date.now() + Math.random().toString(36).slice(2, 6), src: URL.createObjectURL(f), cap: "" }));
+  e.target.value = ""; drawList(); build();
+};
+$("#coverFile").onchange = e => { const f = e.target.files[0]; if (f) { coverSrc = URL.createObjectURL(f); build(); } e.target.value = ""; };
+// 미리 넣어 둔 사진(교사 컴퓨터에 내려받은 파일에만 들어 있음)
+if (window.PRESET) {
+  coverSrc = PRESET.cover || null;
+  nowSrc = PRESET.now || null;
+  todayVideo = PRESET.video || null;
+  todayPhotos = (PRESET.today || []).map((p, i) => ({ id: "t" + i, src: p.src, cap: p.cap || "" }));
+  if (typeof PRESET.seoulAt === "number") seoulAt = PRESET.seoulAt;
+  localPhotos = (PRESET.photos || []).map((p, i) => ({ id: "pre" + i, src: p.src, cap: p.cap || "" }));
+  drawList();
+}
+function drawList() {
+  const L = $("#list"); L.textContent = "";
+  localPhotos.forEach((p, i) => {
+    const r = el("div", "it"); const im = new Image(); im.src = p.src; im.alt = "";
+    const t = el("input"); t.type = "text"; t.placeholder = "사진 설명 (예: 3월 입학식)"; t.value = p.cap; t.oninput = () => { p.cap = t.value; build(); };
+    const up = el("button", null, "▲"); up.type = "button"; up.onclick = () => { if (i > 0) { [localPhotos[i - 1], localPhotos[i]] = [localPhotos[i], localPhotos[i - 1]]; drawList(); build(); } };
+    const del = el("button", null, "빼기"); del.type = "button"; del.onclick = () => { URL.revokeObjectURL(p.src); localPhotos.splice(i, 1); drawList(); build(); };
+    r.append(im, t, up, del); L.append(r);
+  });
+}
+
+// ── 인쇄 (엽서 모아 보기 → PDF로 저장해 전달)
+$("#printBtn").onclick = () => {
+  const P = $("#print"); P.textContent = "";
+  const page = cls => { const d = el("div", "pg" + (cls ? " " + cls : "")); d.append(el("div", "dots")); P.append(d); return d; };
+  const deco = (pg, list) => list.forEach(([t, x, y, r]) => { const d = el("span", "deco", t); d.style.left = x + "mm"; d.style.top = y + "mm"; d.style.transform = "rotate(" + r + "deg)"; pg.append(d); });
+  // 1) 표지
+  const cv = page("cv");
+  cv.append(el("div", "small", CONFIG.className + " → 새 학교"));
+  const big = el("div", "big", "다음 역으로 떠나는\n" + CONFIG.name + "에게"); big.style.whiteSpace = "pre-line"; cv.append(big);
+  if (coverSrc) { const im = new Image(); im.className = "face"; im.src = coverSrc; im.alt = CONFIG.name; cv.append(im, el("div", "tag", "2026. 3. 입학")); }
+  cv.append(el("div", "rail"), el("div", "train", "🚆"));
+  const t = el("div", "ticket"); t.append(el("span", null, "고천중 1-4"), el("i"), el("span", null, CONFIG.dateText)); cv.append(t);
+  deco(cv, [["✨", 18, 20, -10], ["⚽", 170, 30, 12], ["💛", 25, 120, 8], ["⭐", 168, 140, -8]]);
+  // 2) 사진 앨범 (한 장에 6장)
+  const photos = slides.filter(x => x.key.startsWith("ph")).map(x => { const im = x.node.querySelector("img"), c = x.node.querySelector(".cap"); return { src: im.src, cap: c ? c.textContent : "" }; });
+  for (let i = 0; i < photos.length; i += 6) {
+    const pg = page(); pg.append(el("div", "ttl", i ? "함께한 순간들" : "우리가 함께한 2026년"), el("div", "sub", CONFIG.className + "와 " + CONFIG.name));
+    const g = el("div", "album");
+    photos.slice(i, i + 6).forEach(ph => { const d = el("div", "pol"); const im = new Image(); im.src = ph.src; im.alt = ph.cap; d.append(el("span", "tape"), im, el("div", "c", ph.cap)); g.append(d); });
+    pg.append(g); deco(pg, [["📸", 8, 8, -12], ["🌟", 182, 10, 10]]);
+  }
+  // 3) 친구들이 본 승유
+  const qp = page(); qp.append(el("div", "ttl", "우리가 본 " + CONFIG.name), el("div", "sub", "올해 학급 설문에서 친구들이 남긴 말"));
+  if (nowSrc) { const nw = el("div", "nowp"); const im = new Image(); im.src = nowSrc; im.alt = CONFIG.name; nw.append(im, el("div", "nt", "요즘 " + CONFIG.name + " · 스포츠머리!")); qp.append(nw); }
+  const bb = el("div", "bubbles"); CONFIG.quotes.forEach(q => bb.append(el("div", "bub", q.replace(/\n/g, " ")))); qp.append(bb);
+  if (CONFIG.teacherSays && CONFIG.teacherSays.length) { const tb = el("div", "tsay"); tb.append(el("div", "who", "선생님이 본 " + CONFIG.name)); const w = el("div", "chipsT"); CONFIG.teacherSays.forEach((t, i) => w.append(el("span", "tc c" + (i % 4), t))); tb.append(w); qp.append(tb); }
+  deco(qp, [["💬", 20, 210, -8], ["🍀", 90, 250, 0]]);
+  // 4) 엽서 (넘치면 다음 장으로)
+  const mp = page("msgs"); mp.append(el("div", "ttl", "친구들의 응원 엽서"), el("div", "sub", CONFIG.className + " · " + CONFIG.dateText));
+  const box = el("div", "cards"); messages.forEach(m => box.append(card(m))); mp.append(box);
+  for (let i = 0; i < todayPhotos.length; i += 6) {
+    const pg = page(); pg.append(el("div", "ttl", i ? "오늘의 1학년 4반 (이어서)" : "2026. 12. 18. 오늘의 1학년 4반"), el("div", "sub", "꿀떡 먹고, 엽서 읽고, 다 같이 찰칵!"));
+    const g = el("div", "album"); todayPhotos.slice(i, i + 6).forEach(ph => { const d = el("div", "pol"); const im = new Image(); im.src = ph.src; im.alt = ph.cap; d.append(el("span", "tape"), im, el("div", "c", ph.cap)); g.append(d); });
+    pg.append(g); deco(pg, [["📸", 8, 8, -12], ["💛", 182, 10, 10]]);
+  }
+  if (CONFIG.letter) { const lp = page("letp"); const pa = el("div", "paper"); pa.append(el("div", "stamp", "🚆"), el("div", "lt", "선생님이 " + CONFIG.name + "에게"), el("div", "lb", CONFIG.letter), el("div", "lf", CONFIG.letterFrom || "")); lp.append(pa); }
+  // 5) 마지막 장
+  const ep = page("endp");
+  const eb = el("div", "big", CONFIG.name + "야,\n" + CONFIG.className + "은\n언제나 네 편이야!"); eb.style.whiteSpace = "pre-line"; ep.append(eb);
+  ["운동장에서도, 교실에서도 " + CONFIG.name + "는 " + CONFIG.name + "!", "새 학교에서도 지금처럼 밝게, 씩씩하게!", "새로 시작하는 학교생활을 응원해 · 언제든 놀러 와 🙌"].forEach(x => ep.append(el("p", null, x)));
+  const last = todayPhotos[0] || localPhotos[localPhotos.length - 1];
+  if (last) { const h = el("div", "heart"); const im = new Image(); im.src = last.src; h.append(im, el("div", "c", last.cap)); ep.append(h); }
+  const tkp = (pg, list) => list.forEach(([c, x, y, w, r, face]) => { const im = new Image(); im.src = tteokSrc(c, face); im.className = "tkp"; Object.assign(im.style, { left: x + "mm", top: y + "mm", width: w + "mm", transform: "rotate(" + r + "deg)" }); pg.append(im); });
+  tkp(ep, [["pink", 14, 250, 26, -8, true], ["purple", 36, 258, 20, 8], ["mint", 160, 248, 24, 10, true], ["white", 180, 258, 18, -6]]);
+  tkp(qp, [["pink", 140, 225, 26, -6, true], ["purple", 165, 232, 20, 10], ["mint", 118, 236, 18, -12]]);
+  deco(ep, [["💛", 20, 20, -10], ["🚆", 170, 24, 0], ["🎉", 24, 262, 8], ["✨", 172, 258, -6]]);
+  // 사진이 다 뜬 뒤 인쇄
+  Promise.all([...P.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => setTimeout(() => window.print(), 300));
+};
+
+
+// ── 교사 보관함(Firestore farewell104photos, 교사 계정만 읽기·쓰기)
+let DB = null;
+const PHOTO_COL = "farewell104photos";
+async function loadCloud(db) {
+  if (window.PRESET) return;            // 사진이 든 파일로 열었으면 그 사진을 씀
+  try {
+    const snap = await db.collection(PHOTO_COL).get();
+    if (snap.empty) return;
+    const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const meta = docs.find(d => d.id === "meta");
+    const cv = docs.find(d => d.id === "cover"), nw = docs.find(d => d.id === "now");
+    if (cv && isPic(cv.src)) coverSrc = cv.src;
+    if (nw && isPic(nw.src)) nowSrc = nw.src;
+    if (meta && typeof meta.seoulAt === "number") seoulAt = meta.seoulAt;
+    const vp = docs.filter(d => d.kind === "video").sort((a, b) => a.ord - b.ord);
+    if (vp.length && vp.length === vp[0].parts) { const v = vp.map(d => d.data).join(""); if (/^data:video\/mp4;base64,/.test(v)) { todayVideo = v; _vidUrl = null; } }
+    todayPhotos = docs.filter(d => d.kind === "today" && isPic(d.src)).sort((a, b) => a.ord - b.ord).map(d => ({ id: d.id, src: d.src, cap: d.cap || "" }));
+    localPhotos = docs.filter(d => d.kind === "photo" && isPic(d.src)).sort((a, b) => a.ord - b.ord).map(d => ({ id: d.id, src: d.src, cap: d.cap || "" }));
+    drawList(); build();
+  } catch (e) { console.log("cloud photos", e.code || e); }
+}
+function isPic(s) { return typeof s === "string" && /^data:image\/(jpeg|png|webp|svg\+xml)[;,]/.test(s); }
+async function toDataUrl(src, max) {
+  if (/^data:image\/(jpeg|svg\+xml)/.test(src) && src.length < 900000) return src;
+  const im = new Image(); im.src = src; await im.decode();
+  const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+  let q = .82, out = c.toDataURL("image/jpeg", q);
+  while (out.length > 900000 && q > .4) { q -= .1; out = c.toDataURL("image/jpeg", q); }
+  return out;
+}
+$("#saveCloud").onclick = async () => {
+  const msg = $("#cloudMsg");
+  if (!DB || !firebase.auth().currentUser) { msg.textContent = "먼저 교사 계정으로 로그인해 주세요."; return; }
+  if (!localPhotos.length && !coverSrc && !todayPhotos.length && !todayVideo) { msg.textContent = "저장할 사진이 없어요."; return; }
+  $("#saveCloud").disabled = true;
+  try {
+    const col = DB.collection(PHOTO_COL);
+    const old = await col.get(); for (const d of old.docs) await d.ref.delete();
+    let n = 0;
+    for (const [i, p] of localPhotos.entries()) { msg.textContent = "사진 저장 중… " + (i + 1) + " / " + localPhotos.length; await col.doc("p" + String(i).padStart(2, "0")).set({ kind: "photo", ord: i, cap: p.cap || "", src: await toDataUrl(p.src, 1600) }); n++; }
+    if (coverSrc) await col.doc("cover").set({ kind: "cover", ord: -2, src: await toDataUrl(coverSrc, 600) });
+    if (nowSrc) await col.doc("now").set({ kind: "now", ord: -1, src: await toDataUrl(nowSrc, 600) });
+    if (todayVideo && /^data:video\/mp4;base64,/.test(todayVideo)) { const parts = Math.ceil(todayVideo.length / VCHUNK); for (let i = 0; i < parts; i++) { msg.textContent = "영상 저장 중… " + (i + 1) + " / " + parts; await col.doc("v" + String(i).padStart(2, "0")).set({ kind: "video", ord: i, parts, data: todayVideo.slice(i * VCHUNK, (i + 1) * VCHUNK) }); } }
+    for (const [i, p] of todayPhotos.entries()) { msg.textContent = "오늘 사진 저장 중… " + (i + 1) + " / " + todayPhotos.length; await col.doc("t" + String(i).padStart(2, "0")).set({ kind: "today", ord: i, cap: p.cap || "", src: await toDataUrl(p.src, 1600) }); }
+    await col.doc("meta").set({ kind: "meta", ord: -3, seoulAt: seoulAt == null ? null : seoulAt });
+    msg.textContent = "✅ 사진 " + n + "장" + (todayPhotos.length ? ", 오늘 사진 " + todayPhotos.length + "장" : "") + (todayVideo ? ", 영상" : "") + (coverSrc ? ", 표지" : "") + "를 저장했어요. 이제 온라인 주소에서 로그인하면 바로 나와요.";
+  } catch (e) { msg.textContent = "저장하지 못했어요 (" + (e.code || e.message) + ")"; }
+  $("#saveCloud").disabled = false;
+};
+
+
+// ── 엽서 확인(교사 컴퓨터에만 기억)
+const LS = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+const LSset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let okIds = new Set(LS("fw104_ok") || []), hideIds = new Set(LS("fw104_hide") || []);
+let modOn = LS("fw104_modOn"); if (modOn === null) modOn = true;
+$("#modOn").checked = modOn;
+function applyMod(rebuildList) {
+  messages = allMessages.filter(m => !hideIds.has(m.id) && (!modOn || okIds.has(m.id)));
+  const wait = allMessages.filter(m => modOn && !okIds.has(m.id) && !hideIds.has(m.id)).length;
+  $("#live").textContent = "엽서 " + allMessages.length + "장 · TV 공개 " + messages.length + "장" + (wait ? " · 확인 대기 " + wait : "");
+  $("#openMod").textContent = "✅ 엽서 확인" + (wait ? " (" + wait + ")" : "");
+  safeBuild();
+  if (rebuildList !== false || $("#mod").classList.contains("open")) drawMod();
+}
+function drawMod() {
+  const L = $("#modList"); L.textContent = "";
+  if (!allMessages.length) { L.append(el("p", null, "아직 도착한 엽서가 없어요.")); return; }
+  allMessages.slice().reverse().forEach(m => {
+    const hid = hideIds.has(m.id), ok = okIds.has(m.id), wait = modOn && !ok && !hid;
+    const d = el("div", "mi" + (wait ? " wait" : "") + (hid ? " hid" : ""));
+    d.append(el("div", "mh", (m.sticker || "") + " " + (m.from || "") + (wait ? " · 확인 대기" : hid ? " · 숨김" : " · 공개 중")), el("div", "mm", m.msg || ""));
+    const b1 = el("button", ok && !hid ? "on" : "", "공개"); b1.type = "button"; b1.onclick = () => { okIds.add(m.id); hideIds.delete(m.id); save(); };
+    const b2 = el("button", hid ? "on" : "", "숨기기"); b2.type = "button"; b2.onclick = () => { hideIds.add(m.id); okIds.delete(m.id); save(); };
+    d.append(b1, b2); L.append(d);
+  });
+}
+function save() { LSset("fw104_ok", [...okIds]); LSset("fw104_hide", [...hideIds]); applyMod(true); }
+$("#modOn").onchange = e => { modOn = e.target.checked; LSset("fw104_modOn", modOn); applyMod(true); };
+$("#okAll").onclick = () => { allMessages.forEach(m => { if (!hideIds.has(m.id)) okIds.add(m.id); }); save(); };
+$("#openMod").onclick = () => { drawMod(); $("#mod").classList.add("open"); };
+$("#closeMod").onclick = () => $("#mod").classList.remove("open");
+// ── 전체 화면
+function toggleFS() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }
+$("#fsBtn").onclick = toggleFS;
+document.addEventListener("fullscreenchange", () => { $("#fsBtn").textContent = document.fullscreenElement ? "⛶ 창 모드" : "⛶ 전체 화면"; });
+
+
+// ── 배경 음악 (유튜브 임베드)
+const YT_SUGGEST = ["악뮤 기쁨, 슬픔, 아름다운 마음", "하츠투하츠 RUDE!", "아일릿 It's Me", "악뮤 후라이의 꿈", "악뮤 200%", "악뮤 Love Lee", "지브리 피아노 모음", "Summer 히사이시 조 피아노", "잔잔한 피아노 브금 1시간", "DAY6 한 페이지가 될 수 있게", "자전거 탄 풍경 너에게 난 나에게 넌", "BTS 봄날", "윤하 사건의 지평선"];
+let ytList = LS("fw104_yt") || [], ytIdx = 0, ytPlayer = null, ytReady = false, ytWant = false;
+function ytParse(u) {
+  u = (u || "").trim(); let m;
+  const list = (m = u.match(/[?&]list=([\w-]+)/)) ? m[1] : null;
+  const vid = (m = u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/)) ? m[1] : (/^[\w-]{11}$/.test(u) ? u : null);
+  return vid || list ? { vid, list, url: u } : null;
+}
+function ytSave() { LSset("fw104_yt", ytList); }
+function ytDraw() {
+  const L = $("#ytList"); L.textContent = "";
+  if (!ytList.length) { L.append(el("p", null, "아직 곡이 없어요. 아래 '찾아보기'에서 곡을 열고 주소를 복사해 오세요.")); return; }
+  ytList.forEach((t, i) => {
+    const r = el("div", "yi" + (i === ytIdx ? " now" : ""));
+    const pl = el("button", null, "▶"); pl.type = "button"; pl.onclick = () => { ytIdx = i; ytStart(); };
+    const del = el("button", null, "빼기"); del.type = "button"; del.onclick = () => { ytList.splice(i, 1); if (ytIdx >= ytList.length) ytIdx = 0; ytSave(); ytDraw(); };
+    r.append(pl, el("span", null, (i + 1) + ". " + (t.title || t.url)), del); L.append(r);
+  });
+}
+function ytLoadApi() {
+  if (window.YT && YT.Player) return Promise.resolve();
+  return new Promise((res, rej) => { window.onYouTubeIframeAPIReady = res; const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = rej; document.head.append(sc); });
+}
+async function ytStart() {
+  const t = ytList[ytIdx]; if (!t) { $("#ytMsg").textContent = "먼저 곡 주소를 추가해 주세요."; return; }
+  $("#ytMsg").textContent = "";
+  try { await ytLoadApi(); } catch (e) { $("#ytMsg").textContent = "유튜브를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."; return; }
+  const vol = +$("#ytVol").value;
+  const opts = t.list && !t.vid ? { listType: "playlist", list: t.list } : (t.list ? { list: t.list } : {});
+  if (!ytPlayer) {
+    ytPlayer = new YT.Player("ytPlayer", { videoId: t.vid || undefined, playerVars: Object.assign({ autoplay: 1, rel: 0, playsinline: 1 }, opts),
+      events: { onReady: e => { ytReady = true; e.target.setVolume(vol); e.target.playVideo(); },
+        onStateChange: e => { if (e.data === YT.PlayerState.ENDED && !t.list) ytNext(); if (e.data === YT.PlayerState.PLAYING) { const d = e.target.getVideoData && e.target.getVideoData(); if (d && d.title && ytList[ytIdx] && !ytList[ytIdx].title) { ytList[ytIdx].title = d.title; ytSave(); ytDraw(); } } ytBtn(); },
+        onError: () => { $("#ytMsg").textContent = "이 곡은 재생할 수 없어요(퍼가기 금지 영상일 수 있어요). 다른 영상으로 바꿔 주세요."; } } });
+  } else if (ytReady) {
+    ytPlayer.setVolume(vol);
+    if (t.list && !t.vid) ytPlayer.loadPlaylist({ listType: "playlist", list: t.list }); else ytPlayer.loadVideoById(t.vid);
+  }
+  ytDraw();
+}
+function ytNext() { if (!ytList.length) return; ytIdx = (ytIdx + 1) % ytList.length; ytStart(); }
+function ytBtn() { const st = ytPlayer && ytReady && ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1; $("#ytPlay").textContent = st === 1 ? "⏸ 잠깐 멈춤" : "▶ 재생"; $("#musicBtn").textContent = st === 1 ? "🎵 음악 ♪" : "🎵 음악"; }
+$("#ytAdd").onclick = () => { const t = ytParse($("#ytUrl").value); if (!t) { $("#ytMsg").textContent = "유튜브 주소가 아닌 것 같아요. 영상 주소를 다시 복사해 주세요."; return; } ytList.push(t); ytSave(); $("#ytUrl").value = ""; $("#ytMsg").textContent = ""; ytDraw(); };
+$("#ytUrl").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") $("#ytAdd").click(); });
+$("#ytPlay").onclick = () => { if (ytPlayer && ytReady) { const st = ytPlayer.getPlayerState(); if (st === 1) ytPlayer.pauseVideo(); else ytPlayer.playVideo(); } else ytStart(); };
+$("#ytNext").onclick = ytNext;
+$("#ytVol").oninput = e => { if (ytPlayer && ytReady) ytPlayer.setVolume(+e.target.value); };
+YT_SUGGEST.forEach(q => { const a = el("a", null, "🔎 " + q); a.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); a.target = "_blank"; a.rel = "noopener"; $("#ytSearch").append(a); });
+$("#musicBtn").onclick = () => { ytDraw(); $("#music").classList.add("open"); };
+$("#closeMusic").onclick = () => $("#music").classList.remove("open");
+
+
+// ── 오늘 영상 (교사 보관함에는 여러 조각으로 나눠 저장)
+let _vidUrl = null;
+function todayVideoUrl() {
+  if (_vidUrl) return _vidUrl;
+  if (!todayVideo) return "";
+  try { const b64 = todayVideo.split(",")[1], bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); _vidUrl = URL.createObjectURL(new Blob([u], { type: "video/mp4" })); } catch (e) { _vidUrl = todayVideo; }
+  return _vidUrl;
+}
+const VCHUNK = 900000;
+let pendingBuild = false;
+function safeBuild() { const v = document.getElementById("todayVid"); if (v && !v.paused && !v.ended) { pendingBuild = true; return; } pendingBuild = false; build(); }
+function flushBuild() { if (pendingBuild) { pendingBuild = false; setTimeout(build, 0); } }
+
+// ── 데이터
+function isImg(s) { return typeof s === "string" && /^data:image\/(jpeg|png|webp|gif);base64,/.test(s); }
+async function loadPhotos(db) {
+  try {
+    const snap = await db.collection("photos").where("cls", "==", CONFIG.photoClass).where("grp", "==", CONFIG.photoGroup).get();
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.ts && b.ts ? a.ts.toMillis() - b.ts.toMillis() : 0));
+    seoulPhotos = [];
+    for (const p of list) {
+      let src = isImg(p.th) ? p.th : null;
+      try { const f = await db.collection("photofull").doc(p.id).get(); if (f.exists && isImg(f.data().img)) src = f.data().img; } catch (e) {}
+      if (src) seoulPhotos.push({ id: p.id, src, cap: TAG[p.tag] || "서울랜드 체험학습" });
+    }
+    seoulPhotos = seoulPhotos.filter((_, n) => !(CONFIG.hideSeoul || []).includes(n));
+  } catch (e) { seoulPhotos = []; }
+  build();
+}
+function start() {
+  firebase.initializeApp(CONFIG.firebase);
+  const auth = firebase.auth(), db = firebase.firestore(); DB = db;
+  let unsub = null;
+  auth.onAuthStateChanged(u => {
+    if (unsub) { unsub(); unsub = null; }
+    if (!u) { $("#login").hidden = false; return; }
+    $("#login").hidden = true; build(); loadCloud(db).then(() => loadPhotos(db));
+    unsub = db.collection(CONFIG.messages).onSnapshot(snap => {
+      allMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.ts && b.ts ? a.ts.toMillis() - b.ts.toMillis() : 0));
+      applyMod(false);
+      
+    }, err => { $("#live").textContent = err.code === "permission-denied" ? "엽서를 볼 권한이 없는 계정입니다" : "엽서를 불러오지 못했습니다"; });
+  });
+  $("#loginForm").addEventListener("submit", async e => {
+    e.preventDefault(); $("#loginMsg").textContent = ""; $("#loginBtn").disabled = true;
+    try { await auth.signInWithEmailAndPassword($("#em").value.trim(), $("#pw").value); $("#pw").value = ""; }
+    catch (err) { $("#loginMsg").textContent = ({ "auth/invalid-credential": "이메일 또는 비밀번호가 맞지 않습니다.", "auth/too-many-requests": "시도가 너무 많습니다. 잠시 후 다시 해 주세요.", "auth/network-request-failed": "인터넷 연결을 확인해 주세요." })[err.code] || ("로그인하지 못했습니다 (" + err.code + ")"); }
+    $("#loginBtn").disabled = false;
+  });
+}
+window.VIEWER = true;
+(function swipe() { let x0 = null, y0 = 0; document.addEventListener("touchstart", e => { if (e.touches.length === 1 && !e.target.closest("video,button,a")) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
+  document.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { cur = Math.max(0, Math.min(slides.length - 1, cur + (dx < 0 ? 1 : -1))); show(); } }, { passive: true }); })();
+(async function viewerStart() {
+  const msg = document.getElementById("vmsg");
+  try {
+    const k = new URLSearchParams(location.hash.slice(1)).get("k");
+    if (!k) { msg.textContent = "주소가 잘못되었어요. 받은 링크를 그대로 열어 주세요."; return; }
+    const kb = Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/") + "==".slice(0, (4 - k.length % 4) % 4)), c => c.charCodeAt(0));
+    const res = await fetch("sy/bundle.bin?v=1"); if (!res.ok) throw new Error("load");
+    const raw = new Uint8Array(await res.arrayBuffer());
+    const key = await crypto.subtle.importKey("raw", kb, "AES-GCM", false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, key, raw.slice(12));
+    const B = JSON.parse(new TextDecoder().decode(pt));
+    coverSrc = B.cover; nowSrc = B.now; seoulAt = B.seoulAt;
+    localPhotos = B.photos.map((p, i) => ({ id: "p" + i, src: p.src, cap: p.cap }));
+    seoulPhotos = B.seoul.map((p, i) => ({ id: "s" + i, src: p.src, cap: p.cap }));
+    todayPhotos = B.today.map((p, i) => ({ id: "t" + i, src: p.src, cap: p.cap }));
+    todayVideo = B.video; allMessages = B.messages;
+    modOn = false; okIds = new Set(); hideIds = new Set();
+    applyMod(false); cur = 0; show();
+    document.getElementById("vload").remove();
+  } catch (e) { msg.textContent = "열지 못했어요. 받은 링크를 그대로 다시 열어 주세요."; }
+})();
+</script>
+</body>
+</html>
