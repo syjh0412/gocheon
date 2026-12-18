@@ -95,6 +95,10 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .tpol .tape{position:absolute;top:-16px;left:50%;width:130px;height:34px;margin-left:-65px;opacity:.8;transform:rotate(-4deg)}
 .tpol.t0{transform:rotate(-2deg)}.tpol.t1{transform:rotate(1.6deg)}.tpol.t2{transform:rotate(1.2deg)}.tpol.t3{transform:rotate(-1.4deg)}
 .tpol.t0 .tape{background:#ffd45c}.tpol.t1 .tape{background:#a8d8c4}.tpol.t2 .tape{background:#f6b8b0}.tpol.t3 .tape{background:#cdb4e6}
+.vframe{position:relative;width:1300px;margin:24px auto 0;background:#fff;padding:20px;box-shadow:0 12px 30px rgba(0,0,0,.18);transform:rotate(-.8deg)}
+.vframe video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.vframe .tape{position:absolute;top:-18px;left:50%;width:160px;height:38px;margin-left:-80px;background:#ffd45c;opacity:.85;transform:rotate(-3deg);z-index:2}
+.vplay{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:6px solid #fff;background:rgba(35,48,59,.75);color:#fff;font-size:70px;cursor:pointer}
 .tteoks{position:absolute;inset:0;pointer-events:none}
 .tteoks .tk{position:absolute;height:auto}
 .tsay{margin:30px auto 0;text-align:center}
@@ -330,7 +334,7 @@ const TAG = { "출발":"서울랜드 가는 날 아침, 모둠 출발", "점심"
 const $ = s => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 let coverSrc = null, nowSrc = null, seoulAt = null;
-let allMessages = [], todayPhotos = [];
+let allMessages = [], todayPhotos = [], todayVideo = null;
 let seoulPhotos = [], localPhotos = [], messages = [], slides = [], cur = 0;
 
 // ── 무대 크기 맞추기
@@ -394,6 +398,18 @@ function build() {
       s.append(g, tteokPile(n ? [["mint", 60, 900, 110, -8, true], ["pink", 1760, 70, 100, 10, true], ["white", 1770, 880, 90, 6]] : [["pink", 40, 860, 110, -8, true], ["purple", 70, 760, 80, 10], ["mint", 1760, 60, 100, 12, true]]));
       return s; } });
   }
+  if (todayVideo) slides.push({ key: "video", step: "오늘의 우리", make: () => {
+    const s = el("section", "slide todayS videoS");
+    s.append(el("div", "h2", "🎬 1학년 4반이 " + CONFIG.name + "에게"));
+    const f = el("div", "vframe"); const v = document.createElement("video");
+    v.src = todayVideoUrl(); v.controls = true; v.playsInline = true; v.preload = "auto"; v.id = "todayVid";
+    v.addEventListener("play", () => { try { if (ytPlayer && ytReady && ytPlayer.getPlayerState() === 1) { ytPlayer.pauseVideo(); v.dataset.ytWas = "1"; } } catch (e) {} });
+    v.addEventListener("ended", flushBuild);
+    v.addEventListener("ended", () => { try { if (v.dataset.ytWas && ytPlayer && ytReady) { ytPlayer.playVideo(); v.dataset.ytWas = ""; } } catch (e) {} });
+    const pb = el("button", "vplay", "▶"); pb.type = "button"; pb.setAttribute("aria-label", "영상 재생"); pb.onclick = () => { v.play(); };
+    v.addEventListener("play", () => pb.hidden = true); v.addEventListener("pause", () => pb.hidden = false);
+    f.append(el("span", "tape"), v, pb); s.append(f, tteokPile([["pink", 60, 860, 110, -8, true], ["mint", 1760, 70, 100, 10, true], ["purple", 1770, 880, 90, 6]]));
+    return s; } });
   if (CONFIG.letter) slides.push({ key: "letter", step: "선생님 편지", make: () => {
     const s = el("section", "slide letterS");
     const paper = el("div", "paper"); paper.append(el("div", "stamp", "🚆"), el("div", "lt", "선생님이 " + CONFIG.name + "에게"));
@@ -440,6 +456,8 @@ function card(m) {
 }
 function show() {
   slides.forEach((sl, i) => sl.node.classList.toggle("on", i === cur));
+  document.querySelectorAll("#slides video").forEach(v => { if (!v.closest(".slide.on")) v.pause(); });
+  if (pendingBuild && !(slides[cur] && slides[cur].key === "video")) flushBuild();
   $("#chips").style.visibility = slides[cur] && slides[cur].key === "qr" ? "hidden" : "";
   const steps = [...new Set(slides.filter(s => s.key !== "qr").map(s => s.step))], now = slides[cur] ? slides[cur].step : "";
   const c = $("#chips"); c.textContent = ""; steps.forEach((s, i) => { const b = el("button", "chip" + (s === now ? " on" : ""), (i + 1) + ". " + s); b.type = "button"; b.onclick = () => { cur = slides.findIndex(x => x.step === s); show(); }; c.append(b); });
@@ -469,6 +487,7 @@ $("#coverFile").onchange = e => { const f = e.target.files[0]; if (f) { coverSrc
 if (window.PRESET) {
   coverSrc = PRESET.cover || null;
   nowSrc = PRESET.now || null;
+  todayVideo = PRESET.video || null;
   todayPhotos = (PRESET.today || []).map((p, i) => ({ id: "t" + i, src: p.src, cap: p.cap || "" }));
   if (typeof PRESET.seoulAt === "number") seoulAt = PRESET.seoulAt;
   localPhotos = (PRESET.photos || []).map((p, i) => ({ id: "pre" + i, src: p.src, cap: p.cap || "" }));
@@ -550,6 +569,8 @@ async function loadCloud(db) {
     if (cv && isPic(cv.src)) coverSrc = cv.src;
     if (nw && isPic(nw.src)) nowSrc = nw.src;
     if (meta && typeof meta.seoulAt === "number") seoulAt = meta.seoulAt;
+    const vp = docs.filter(d => d.kind === "video").sort((a, b) => a.ord - b.ord);
+    if (vp.length && vp.length === vp[0].parts) { const v = vp.map(d => d.data).join(""); if (/^data:video\/mp4;base64,/.test(v)) { todayVideo = v; _vidUrl = null; } }
     todayPhotos = docs.filter(d => d.kind === "today" && isPic(d.src)).sort((a, b) => a.ord - b.ord).map(d => ({ id: d.id, src: d.src, cap: d.cap || "" }));
     localPhotos = docs.filter(d => d.kind === "photo" && isPic(d.src)).sort((a, b) => a.ord - b.ord).map(d => ({ id: d.id, src: d.src, cap: d.cap || "" }));
     drawList(); build();
@@ -569,7 +590,7 @@ async function toDataUrl(src, max) {
 $("#saveCloud").onclick = async () => {
   const msg = $("#cloudMsg");
   if (!DB || !firebase.auth().currentUser) { msg.textContent = "먼저 교사 계정으로 로그인해 주세요."; return; }
-  if (!localPhotos.length && !coverSrc && !todayPhotos.length) { msg.textContent = "저장할 사진이 없어요."; return; }
+  if (!localPhotos.length && !coverSrc && !todayPhotos.length && !todayVideo) { msg.textContent = "저장할 사진이 없어요."; return; }
   $("#saveCloud").disabled = true;
   try {
     const col = DB.collection(PHOTO_COL);
@@ -578,9 +599,10 @@ $("#saveCloud").onclick = async () => {
     for (const [i, p] of localPhotos.entries()) { msg.textContent = "사진 저장 중… " + (i + 1) + " / " + localPhotos.length; await col.doc("p" + String(i).padStart(2, "0")).set({ kind: "photo", ord: i, cap: p.cap || "", src: await toDataUrl(p.src, 1600) }); n++; }
     if (coverSrc) await col.doc("cover").set({ kind: "cover", ord: -2, src: await toDataUrl(coverSrc, 600) });
     if (nowSrc) await col.doc("now").set({ kind: "now", ord: -1, src: await toDataUrl(nowSrc, 600) });
+    if (todayVideo && /^data:video\/mp4;base64,/.test(todayVideo)) { const parts = Math.ceil(todayVideo.length / VCHUNK); for (let i = 0; i < parts; i++) { msg.textContent = "영상 저장 중… " + (i + 1) + " / " + parts; await col.doc("v" + String(i).padStart(2, "0")).set({ kind: "video", ord: i, parts, data: todayVideo.slice(i * VCHUNK, (i + 1) * VCHUNK) }); } }
     for (const [i, p] of todayPhotos.entries()) { msg.textContent = "오늘 사진 저장 중… " + (i + 1) + " / " + todayPhotos.length; await col.doc("t" + String(i).padStart(2, "0")).set({ kind: "today", ord: i, cap: p.cap || "", src: await toDataUrl(p.src, 1600) }); }
     await col.doc("meta").set({ kind: "meta", ord: -3, seoulAt: seoulAt == null ? null : seoulAt });
-    msg.textContent = "✅ 사진 " + n + "장" + (todayPhotos.length ? ", 오늘 사진 " + todayPhotos.length + "장" : "") + (coverSrc ? ", 표지" : "") + "를 저장했어요. 이제 온라인 주소에서 로그인하면 바로 나와요.";
+    msg.textContent = "✅ 사진 " + n + "장" + (todayPhotos.length ? ", 오늘 사진 " + todayPhotos.length + "장" : "") + (todayVideo ? ", 영상" : "") + (coverSrc ? ", 표지" : "") + "를 저장했어요. 이제 온라인 주소에서 로그인하면 바로 나와요.";
   } catch (e) { msg.textContent = "저장하지 못했어요 (" + (e.code || e.message) + ")"; }
   $("#saveCloud").disabled = false;
 };
@@ -597,7 +619,7 @@ function applyMod(rebuildList) {
   const wait = allMessages.filter(m => modOn && !okIds.has(m.id) && !hideIds.has(m.id)).length;
   $("#live").textContent = "엽서 " + allMessages.length + "장 · TV 공개 " + messages.length + "장" + (wait ? " · 확인 대기 " + wait : "");
   $("#openMod").textContent = "✅ 엽서 확인" + (wait ? " (" + wait + ")" : "");
-  build();
+  safeBuild();
   if (rebuildList !== false || $("#mod").classList.contains("open")) drawMod();
 }
 function drawMod() {
@@ -674,6 +696,20 @@ $("#ytVol").oninput = e => { if (ytPlayer && ytReady) ytPlayer.setVolume(+e.targ
 YT_SUGGEST.forEach(q => { const a = el("a", null, "🔎 " + q); a.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); a.target = "_blank"; a.rel = "noopener"; $("#ytSearch").append(a); });
 $("#musicBtn").onclick = () => { ytDraw(); $("#music").classList.add("open"); };
 $("#closeMusic").onclick = () => $("#music").classList.remove("open");
+
+
+// ── 오늘 영상 (교사 보관함에는 여러 조각으로 나눠 저장)
+let _vidUrl = null;
+function todayVideoUrl() {
+  if (_vidUrl) return _vidUrl;
+  if (!todayVideo) return "";
+  try { const b64 = todayVideo.split(",")[1], bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); _vidUrl = URL.createObjectURL(new Blob([u], { type: "video/mp4" })); } catch (e) { _vidUrl = todayVideo; }
+  return _vidUrl;
+}
+const VCHUNK = 900000;
+let pendingBuild = false;
+function safeBuild() { const v = document.getElementById("todayVid"); if (v && !v.paused && !v.ended) { pendingBuild = true; return; } pendingBuild = false; build(); }
+function flushBuild() { if (pendingBuild) { pendingBuild = false; setTimeout(build, 0); } }
 
 // ── 데이터
 function isImg(s) { return typeof s === "string" && /^data:image\/(jpeg|png|webp|gif);base64,/.test(s); }
