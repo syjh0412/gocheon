@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1학년 4반 롤링페이퍼 열차</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://syjh0412.github.io/gocheon/fonts/cute.css">
+<style>
+:root{--bg:#F3EEE3;--ink:#23303B;--sub:#6B7680;--line:#DCD3C2;--rail:#3D6E8C;--pt:#E8573A;--sun:#FFD25A;--ok:#2E8B57}
+*{box-sizing:border-box;font-synthesis:none}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Gaegu",Pretendard,-apple-system,"Malgun Gothic",sans-serif;font-weight:700;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Single Day","Gaegu",sans-serif;font-weight:400}
+.wrap{max-width:540px;margin:0 auto;padding:18px 16px 48px}
+.ticket{background:var(--rail);color:#fff;border-radius:20px;padding:18px 20px;position:relative;overflow:hidden}
+.ticket:after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08)}
+.ticket small{display:block;font-size:13px;opacity:.85}
+.ticket h1{font-size:26px;line-height:1.3;margin:2px 0 6px}
+.ticket p{margin:0;font-size:14.5px;opacity:.92}
+.count{margin-top:10px;display:inline-block;background:rgba(255,255,255,.18);padding:3px 12px;border-radius:999px;font-size:14px}
+.card{background:#fff;border:1.5px solid var(--ink);border-radius:20px;padding:18px;margin-top:16px;box-shadow:5px 5px 0 var(--ink)}
+.card h2{font-size:22px;margin:0 0 6px}
+.muted{color:var(--sub);font-size:14px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.num{font:inherit;font-size:15px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 2px;cursor:pointer;line-height:1.25}
+.num small{display:block;font-size:12px;color:var(--sub)}
+.num:active{transform:translateY(1px)}
+.num.done{background:#E7F5EC;border-color:var(--ok)}
+.num.done small{color:var(--ok)}
+.me{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.me b{font-size:18px}
+.link{font:inherit;font-size:13px;background:none;border:0;color:var(--sub);text-decoration:underline;cursor:pointer;padding:0}
+.todo{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.friend{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#FFFCF5}
+.friend .nm{font-size:18px}
+.friend.ok{background:#E7F5EC;border-color:var(--ok)}
+.friend .st{font-size:14px;color:var(--ok)}
+.btn{font:inherit;font-weight:800;font-size:16px;border-radius:12px;padding:8px 16px;border:1.5px solid var(--ink);background:var(--sun);cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.btn.wide{width:100%;padding:14px;font-size:18px;background:var(--pt);color:#fff;box-shadow:3px 3px 0 var(--ink);margin-top:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;background:#FFF1C9;color:#7a5a00;margin-left:6px;vertical-align:2px}
+.tag.late{background:#FDE2DA;color:#a33}
+.prog{height:12px;border-radius:999px;background:#EDE6D8;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.lock{margin-top:12px;background:#F6F1E6;border:1.5px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--sub);font-size:15px}
+textarea{width:100%;font:inherit;font-size:17px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;min-height:150px;resize:vertical}
+textarea:focus{border-color:var(--ink)}
+.len{text-align:right;font-size:12px;color:var(--sub);margin-top:4px}
+.hint{margin-top:10px;background:#fff8e1;border:1.5px dashed #e9c46a;border-radius:14px;padding:10px 14px;font-size:14.5px;line-height:1.7}
+.hint b{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sw{width:40px;height:40px;border-radius:12px;border:2px solid transparent;cursor:pointer;padding:0}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px #fff inset}
+.sk{font-size:22px;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer;padding:0}
+.sk[aria-pressed=true]{border-color:var(--ink);background:#FFF4D6}
+.preview{margin-top:14px;border-radius:16px;padding:14px 16px;min-height:100px;position:relative;border:1.5px dashed rgba(0,0,0,.15)}
+.preview .stk{position:absolute;right:12px;top:8px;font-size:28px}
+.preview .to{font-size:13px;opacity:.7}
+.preview .msg{white-space:pre-wrap;word-break:break-word;font-size:16px;margin:6px 34px 8px 0}
+.preview .from{text-align:right;font-size:14px}
+.err{color:var(--pt);font-size:14px;min-height:21px;margin-top:8px}
+.back{font:inherit;font-size:14px;background:none;border:0;color:var(--sub);cursor:pointer;padding:0;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--sub);margin-top:18px;text-align:center}
+.celebrate{text-align:center;font-size:17px;margin-top:12px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ticket">
+    <small>🚆 1학년 4반 열차 · 2학년 역 도착까지</small>
+    <h1>롤링페이퍼 열차 💌</h1>
+    <p>하루에 친구 3명씩, 내 번호 다음 친구들에게 써요. 오늘 3명을 다 쓰면 원하는 친구 누구에게나 더 쓸 수 있어요.</p>
+    <span class="count" id="total">우리 반 엽서 … 장</span>
+  </div>
+
+  <!-- 1. 내 번호 고르기 -->
+  <div class="card" id="pickCard">
+    <h2>나는 몇 번?</h2>
+    <p class="muted">내 번호를 눌러 주세요. 다른 친구 번호를 누르면 안 돼요!</p>
+    <div class="grid" id="pickGrid"></div>
+  </div>
+
+  <!-- 2. 오늘 할 일 -->
+  <div id="homeView" hidden>
+    <div class="card">
+      <div class="me"><b id="meName"></b><button class="link" id="changeMe" type="button">내 번호가 아니에요</button></div>
+      <p class="muted" id="dayLabel"></p>
+      <div class="prog"><i id="progBar"></i></div>
+      <p class="muted" id="progText" style="margin-top:6px"></p>
+      <div class="todo" id="todayList"></div>
+      <div id="lateBox"></div>
+    </div>
+    <div class="card">
+      <h2>자유롭게 쓰기 ✨</h2>
+      <p class="muted">오늘 친구 3명을 다 쓰면 열려요. 더 하고 싶은 말이 있는 친구에게 언제든 써요.</p>
+      <div id="freeBox"></div>
+    </div>
+  </div>
+
+  <!-- 3. 쓰기 -->
+  <div class="card" id="writeView" hidden>
+    <button class="back" id="backBtn" type="button">← 돌아가기</button>
+    <h2 id="writeTitle"></h2>
+    <textarea id="msg" maxlength="300" placeholder="한두 줄이면 충분해요."></textarea>
+    <div class="len" id="len">0 / 300</div>
+    <div class="hint" id="hint"></div>
+    <div class="row" id="colors" role="group" aria-label="엽서 색"></div>
+    <div class="row" id="stickers" role="group" aria-label="스티커"></div>
+    <div class="preview" id="pv"><span class="stk" id="pvS"></span><div class="to" id="pvT"></div><div class="msg" id="pvM"></div><div class="from" id="pvF"></div></div>
+    <button class="btn wide" id="send" type="button">엽서 보내기 💌</button>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+
+  <p class="note">엽서는 담임 선생님만 볼 수 있고, 1월 5일 종업식 날 친구에게 전해져요.<br>친구가 기분 좋아질 말만 써 주세요 😊</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBmZriQ9JltxcsfYVAv8Fu3Vn3hnXSw7io",
+  authDomain: "seoulland-9a6f8.firebaseapp.com",
+  projectId: "seoulland-9a6f8",
+  storageBucket: "seoulland-9a6f8.firebasestorage.app",
+  messagingSenderId: "323755915209",
+  appId: "1:323755915209:web:f0d3554389aadf32e25a18"
+};
+const MSG_COL = "closing104", DONE_COL = "closing104done";
+// 8번, 18번은 롤링페이퍼에서 제외
+const ROSTER = [[1,"고범서"],[2,"김시아"],[3,"김예준"],[4,"김윤우"],[5,"김현민"],[6,"박선예"],[7,"박수아"],[9,"박은성"],[10,"박주형"],[11,"송예원"],[12,"신소율"],[13,"이가영"],[14,"이서후"],[15,"이지아"],[16,"이태현"],[17,"이향"],[19,"장재훈"],[20,"전주아"],[21,"정환희"],[22,"최연우"],[23,"최효린"],[24,"한나은"],[25,"한승수"],[26,"한정우"],[27,"한지호"],[28,"황정연"]];
+const NAME = Object.fromEntries(ROSTER);
+const NUMS = ROSTER.map(r => r[0]);
+// 번호 순서 쓰기 날짜 (월~목). 1월 1일부터는 자유 쓰기 기간
+const DAYS = ["2026-12-28","2026-12-29","2026-12-30","2026-12-31"];
+const DAY_LABEL = ["월요일 (12월 28일)","화요일 (12월 29일)","수요일 (12월 30일)","목요일 (12월 31일)"];
+const COLORS = { sun:"#FFE9A3", sky:"#CFE6F5", mint:"#CDEFD9", peach:"#FFD6C7", lilac:"#E3D9F7" };
+const STICKERS = ["🌟","💛","🍀","🎉","🚆","😆","👍","🌈"];
+const HINTS = ["이 친구와 같이 했던 일 중에 기억나는 것","이 친구의 좋은 점, 멋졌던 모습","이 친구에게 고마웠던 순간","2학년이 되는 친구에게 하고 싶은 말"];
+const $ = s => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+
+let db = null, me = null, done = {}, target = null, kind = "assigned", color = "sun", sticker = "🌟", sending = false;
+
+function kstDate() {
+  const d = new Date(Date.now() + 9 * 3600e3);
+  return d.toISOString().slice(0, 10);
+}
+function dayIndex() {
+  const t = params.get("day"); // 테스트용 ?day=0~4
+  if (t !== null && /^[0-4]$/.test(t)) return +t;
+  const today = kstDate();
+  if (today < DAYS[0]) return 0;
+  const i = DAYS.indexOf(today);
+  return i >= 0 ? i : 4;
+}
+// 내 번호 다음 친구들 (8번·18번 건너뛰고, 끝번호 다음은 1번)
+function orderAfter(n) {
+  const i = NUMS.indexOf(n);
+  return Array.from({length: NUMS.length - 1}, (_, k) => NUMS[(i + 1 + k) % NUMS.length]);
+}
+function assignedFor(n, d) { return orderAfter(n).slice(d * 3, d * 3 + 3); }
+function allAssigned(n) { return orderAfter(n).slice(0, 12); }
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2200); }
+
+function initDb() {
+  if (db) return db;
+  if (!window.firebase) throw new Error("load");
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.firestore();
+  return db;
+}
+
+// ---------- 번호 고르기 ----------
+function buildPick() {
+  const g = $("#pickGrid"); g.innerHTML = "";
+  ROSTER.forEach(([n, nm]) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "num";
+    b.innerHTML = `${n}번<small>${nm}</small>`;
+    b.onclick = () => {
+      if (!confirm(`${n}번 ${nm} 맞나요?`)) return;
+      try { localStorage.setItem("c104_me", n); } catch (e) {}
+      start(n);
+    };
+    g.append(b);
+  });
+}
+$("#changeMe").onclick = () => {
+  if (!confirm("번호를 다시 고를까요?")) return;
+  try { localStorage.removeItem("c104_me"); } catch (e) {}
+  me = null; $("#homeView").hidden = true; $("#writeView").hidden = true; $("#pickCard").hidden = false;
+};
+
+async function start(n) {
+  me = n;
+  $("#pickCard").hidden = true; $("#homeView").hidden = false; $("#writeView").hidden = true;
+  $("#meName").textContent = `${n}번 ${NAME[n]}`;
+  try { done = JSON.parse(localStorage.getItem("c104_done_" + n) || "{}"); } catch (e) { done = {}; }
+  renderHome();
+  try {
+    const snap = await initDb().collection(DONE_COL).doc(String(n)).get();
+    if (snap.exists) {
+      (snap.data().to || []).forEach(t => { done[t] = done[t] || 1; });
+      saveLocal();
+    }
+  } catch (e) {}
+  renderHome();
+}
+function saveLocal() { try { localStorage.setItem("c104_done_" + me, JSON.stringify(done)); } catch (e) {} }
+
+// ---------- 오늘 할 일 ----------
+function friendRow(t, tagHtml) {
+  const ok = !!done[t];
+  const div = document.createElement("div"); div.className = "friend" + (ok ? " ok" : "");
+  div.innerHTML = `<span class="nm">${t}번 ${NAME[t]}${tagHtml || ""}</span>`;
+  if (ok) { const s = document.createElement("span"); s.className = "st"; s.textContent = "✓ 보냈어요"; div.append(s); }
+  else { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = "쓰기"; b.onclick = () => openWrite(t, "assigned"); div.append(b); }
+  return div;
+}
+function renderHome() {
+  const d = dayIndex();
+  const mine = allAssigned(me);
+  const cnt = mine.filter(t => done[t]).length;
+  $("#progBar").style.width = (cnt / 12 * 100) + "%";
+  $("#progText").textContent = `번호 순서 친구 12명 중 ${cnt}명에게 썼어요`;
+  const list = $("#todayList"); list.innerHTML = "";
+  const late = $("#lateBox"); late.innerHTML = "";
+  let todayDone = true;
+  if (d < 4) {
+    $("#dayLabel").textContent = `오늘은 ${DAY_LABEL[d]} · 오늘 쓸 친구 3명`;
+    const today = assignedFor(me, d);
+    today.forEach(t => list.append(friendRow(t)));
+    todayDone = today.every(t => done[t]);
+    if (todayDone) { const c = document.createElement("div"); c.className = "celebrate"; c.textContent = "🎉 오늘 3명 완료! 자유롭게 쓰기가 열렸어요"; list.append(c); }
+  } else {
+    $("#dayLabel").textContent = "번호 순서 쓰기는 끝났어요 · 이제 자유롭게 써요";
+  }
+  const missed = [];
+  for (let k = 0; k < Math.min(d, 4); k++) assignedFor(me, k).forEach(t => { if (!done[t]) missed.push(t); });
+  if (missed.length) {
+    const h = document.createElement("p"); h.className = "muted"; h.style.marginTop = "14px"; h.textContent = "아직 못 쓴 친구 (지난 날짜)";
+    late.append(h);
+    const box = document.createElement("div"); box.className = "todo";
+    missed.forEach(t => box.append(friendRow(t, '<span class="tag late">밀린 친구</span>')));
+    late.append(box);
+  }
+  renderFree(todayDone);
+}
+function renderFree(open) {
+  const box = $("#freeBox"); box.innerHTML = "";
+  if (!open) { box.innerHTML = '<div class="lock">🔒 오늘 쓸 친구 3명을 먼저 써 주세요</div>'; return; }
+  const mineSet = new Set(allAssigned(me));
+  const g = document.createElement("div"); g.className = "grid";
+  ROSTER.filter(([n]) => n !== me).forEach(([n, nm]) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "num" + (done[n] ? " done" : "");
+    const status = done[n] ? "✓ 썼어요" : (mineSet.has(n) ? "순서 친구" : "");
+    b.innerHTML = `${nm}<small>${status || "&nbsp;"}</small>`;
+    b.onclick = () => openWrite(n, mineSet.has(n) && !done[n] ? "assigned" : "free");
+    g.append(b);
+  });
+  box.append(g);
+  const p = document.createElement("p"); p.className = "muted"; p.style.marginTop = "10px";
+  p.textContent = "이미 쓴 친구에게 한 장 더 써도 괜찮아요.";
+  box.append(p);
+}
+
+// ---------- 쓰기 ----------
+function pick(groupSel, val) { document.querySelectorAll(groupSel + " button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === val))); }
+Object.entries(COLORS).forEach(([k, v]) => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.dataset.v = k; b.style.background = v; b.setAttribute("aria-label", "엽서 색");
+  b.onclick = () => { color = k; pick("#colors", k); draw(); }; $("#colors").append(b);
+});
+STICKERS.forEach(s => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "sk"; b.dataset.v = s; b.textContent = s;
+  b.onclick = () => { sticker = s; pick("#stickers", s); draw(); }; $("#stickers").append(b);
+});
+function draw() {
+  $("#pv").style.background = COLORS[color];
+  $("#pvS").textContent = sticker;
+  $("#pvT").textContent = target ? `${NAME[target]}에게` : "";
+  $("#pvM").textContent = $("#msg").value || "여기에 쓴 말이 엽서에 담겨요.";
+  $("#pvF").textContent = me ? `- ${NAME[me]}` : "";
+  $("#len").textContent = $("#msg").value.length + " / 300";
+}
+$("#msg").addEventListener("input", draw);
+function openWrite(t, k) {
+  target = t; kind = k;
+  $("#homeView").hidden = true; $("#writeView").hidden = false; $("#err").textContent = "";
+  $("#writeTitle").textContent = `${NAME[t]}에게 💌`;
+  $("#msg").value = "";
+  const shuffled = HINTS.slice().sort(() => Math.random() - .5).slice(0, 3);
+  $("#hint").innerHTML = "<b>💡 이런 걸 써 보면 어때요?</b>" + shuffled.map(h => `· ${h}`).join("<br>");
+  color = Object.keys(COLORS)[Math.floor(Math.random() * 5)]; pick("#colors", color); pick("#stickers", sticker);
+  draw(); window.scrollTo(0, 0); $("#msg").focus();
+}
+$("#backBtn").onclick = () => { $("#writeView").hidden = true; $("#homeView").hidden = false; renderHome(); };
+
+function norm(s) { return s.replace(/[\s.,!?~ㅋㅎ♡❤️💛😊😆]/g, ""); }
+$("#send").addEventListener("click", async () => {
+  if (sending || !me || !target) return;
+  const msg = $("#msg").value.trim();
+  if (msg.length < 5) { $("#err").textContent = "조금만 더 써 주세요. (5자 이상)"; $("#msg").focus(); return; }
+  let sent = [];
+  try { sent = JSON.parse(localStorage.getItem("c104_sent_" + me) || "[]"); } catch (e) {}
+  if (sent.includes(norm(msg)) && !confirm("다른 친구에게 보낸 글과 똑같아요. 친구마다 조금씩 다르게 써 볼까요?\n\n[확인] 그래도 보내기  [취소] 고쳐 쓰기")) return;
+  $("#err").textContent = ""; sending = true; $("#send").disabled = true; $("#send").textContent = "보내는 중…";
+  try {
+    const d = initDb();
+    await d.collection(MSG_COL).add({ from: me, to: target, msg, color, sticker, kind, day: dayIndex(), ts: firebase.firestore.FieldValue.serverTimestamp() });
+    await d.collection(DONE_COL).doc(String(me)).set({ to: firebase.firestore.FieldValue.arrayUnion(target), n: firebase.firestore.FieldValue.increment(1), ts: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    done[target] = (done[target] || 0) + 1; saveLocal();
+    sent.push(norm(msg)); try { localStorage.setItem("c104_sent_" + me, JSON.stringify(sent.slice(-60))); } catch (e) {}
+    toast(`${NAME[target]}에게 보냈어요! 💌`);
+    $("#writeView").hidden = true; $("#homeView").hidden = false; renderHome(); loadTotal(); window.scrollTo(0, 0);
+  } catch (e) {
+    $("#err").textContent = "보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+  }
+  sending = false; $("#send").disabled = false; $("#send").textContent = "엽서 보내기 💌";
+});
+
+// ---------- 우리 반 전체 장수 ----------
+async function loadTotal() {
+  try {
+    const s = await initDb().collection(DONE_COL).get();
+    let sum = 0; s.forEach(doc => { sum += doc.data().n || 0; });
+    $("#total").textContent = `우리 반 엽서 ${sum}장 모였어요`;
+  } catch (e) { $("#total").textContent = "우리 반 엽서 우체통 🚆"; }
+}
+
+buildPick();
+let saved = null; try { saved = +localStorage.getItem("c104_me"); } catch (e) {}
+if (saved && NAME[saved]) start(saved);
+loadTotal();
+</script>
+</body>
+</html>
