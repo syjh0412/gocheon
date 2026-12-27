@@ -64,7 +64,7 @@ td.l{text-align:left;white-space:nowrap}
     </div>
 
     <h2>학생별 현황</h2>
-    <p class="sub">보낸 장수: 번호 순서 12명 중 몇 명에게 썼는지(자유 포함 전체) · 받은 장수: 지금까지 받은 엽서. 분홍 칸은 오늘까지 써야 할 만큼 못 쓴 학생이에요.</p>
+    <p class="sub">번호 순서: 친구 25명 중 몇 명에게 썼는지 · 보낸 엽서: 자유 엽서 포함 전체 · 받은 장수: 지금까지 받은 엽서. 분홍 칸은 오늘까지 써야 할 만큼 못 쓴 학생이에요.</p>
     <div class="card" style="overflow:auto"><table id="tbl"></table></div>
 
     <h2>엽서 보기</h2>
@@ -93,14 +93,15 @@ const FIREBASE_CONFIG = {
 };
 const ROSTER = [[1,"고범서"],[2,"김시아"],[3,"김예준"],[4,"김윤우"],[5,"김현민"],[6,"박선예"],[7,"박수아"],[9,"박은성"],[10,"박주형"],[11,"송예원"],[12,"신소율"],[13,"이가영"],[14,"이서후"],[15,"이지아"],[16,"이태현"],[17,"이향"],[19,"장재훈"],[20,"전주아"],[21,"정환희"],[22,"최연우"],[23,"최효린"],[24,"한나은"],[25,"한승수"],[26,"한정우"],[27,"한지호"],[28,"황정연"]];
 const NAME = Object.fromEntries(ROSTER), NUMS = ROSTER.map(r => r[0]);
-const DAYS = ["2026-12-28","2026-12-29","2026-12-30","2026-12-31"];
+const DAYS = ["2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-04"];
+const PER = 5, TOTAL = 25;
 const COLORS = { sun:"#FFE9A3", sky:"#CFE6F5", mint:"#CDEFD9", peach:"#FFD6C7", lilac:"#E3D9F7" };
 // 살펴볼 표현 (놀림·비속어·외모 등). 걸리면 빨간 테두리로 표시만 하고 자동으로 지우지 않음
 const FLAG = ["바보","멍청","찐따","병신","ㅂㅅ","ㅄ","시발","씨발","ㅅㅂ","존나","졸라","ㅈㄴ","새끼","꺼져","닥쳐","죽어","돼지","못생","뚱뚱","싫어","짜증","왕따","미친","ㅁㅊ","개같","나대","재수없","극혐","노잼","냄새","ㅗ","fuck","ㅋㅋㅋㅋㅋㅋ"];
 const $ = s => document.querySelector(s);
 function orderAfter(n){ const i = NUMS.indexOf(n); return Array.from({length: NUMS.length - 1}, (_, k) => NUMS[(i + 1 + k) % NUMS.length]); }
 function kstDate(){ return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
-function dueCount(){ const t = kstDate(); if (t < DAYS[0]) return 0; const i = DAYS.indexOf(t); return i >= 0 ? (i + 1) * 3 : 12; }
+function dueCount(){ const t = kstDate(); if (t < DAYS[0]) return 0; const i = DAYS.indexOf(t); if (i >= 0) return (i + 1) * PER; return t > DAYS[DAYS.length - 1] ? TOTAL : (DAYS.length - 1) * PER; }
 function esc(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function flagged(t){ const s = t.replace(/\s/g, "").toLowerCase(); return FLAG.filter(w => s.includes(w)); }
 
@@ -132,20 +133,20 @@ async function load() {
 function renderStats() {
   const vis = MSGS.filter(m => !m.hidden);
   let assignedPairs = 0;
-  NUMS.forEach(n => { const set = new Set(vis.filter(m => m.from === n).map(m => m.to)); assignedPairs += orderAfter(n).slice(0, 12).filter(t => set.has(t)).length; });
+  NUMS.forEach(n => { const set = new Set(vis.filter(m => m.from === n).map(m => m.to)); assignedPairs += orderAfter(n).slice(0, TOTAL).filter(t => set.has(t)).length; });
   $("#sTotal").textContent = vis.length + "장";
-  $("#sAssigned").textContent = `${assignedPairs} / ${NUMS.length * 12}`;
+  $("#sAssigned").textContent = `${assignedPairs} / ${NUMS.length * TOTAL}`;
   $("#sFree").textContent = vis.filter(m => m.kind === "free").length + "장";
   $("#sFlag").textContent = MSGS.filter(m => !m.hidden && flagged(m.msg).length).length + "장";
   $("#sHidden").textContent = MSGS.filter(m => m.hidden).length + "장";
 }
 function renderTable() {
   const due = dueCount();
-  let h = "<tr><th>번호</th><th>이름</th><th>번호 순서 (12명)</th><th>보낸 엽서</th><th>받은 엽서</th><th>아직 안 쓴 순서 친구</th></tr>";
+  let h = "<tr><th>번호</th><th>이름</th><th>번호 순서 (25명)</th><th>보낸 엽서</th><th>받은 엽서</th><th>아직 안 쓴 순서 친구</th></tr>";
   ROSTER.forEach(([n, nm]) => {
     const vis = MSGS.filter(m => !m.hidden);
     const sentTo = new Set(vis.filter(m => m.from === n).map(m => m.to));
-    const order = orderAfter(n).slice(0, 12);
+    const order = orderAfter(n).slice(0, TOTAL);
     const doneA = order.filter(t => sentTo.has(t)).length;
     const sent = vis.filter(m => m.from === n).length;
     const recv = vis.filter(m => m.to === n).length;

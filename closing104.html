@@ -72,7 +72,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
   <div class="ticket">
     <small>🚆 1학년 4반 열차 · 2학년 역 도착까지</small>
     <h1>롤링페이퍼 열차 💌</h1>
-    <p>하루에 친구 3명씩, 내 번호 다음 친구들에게 써요. 오늘 3명을 다 쓰면 원하는 친구 누구에게나 더 쓸 수 있어요.</p>
+    <p>하루에 친구 5명씩, 내 번호 다음 친구들에게 차례로 써요. 1월 4일까지 반 친구 25명 모두에게 쓰게 돼요. 오늘 5명을 다 쓰면 원하는 친구 누구에게나 더 쓸 수 있어요.</p>
     <span class="count" id="total">우리 반 엽서 … 장</span>
   </div>
 
@@ -95,7 +95,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
     </div>
     <div class="card">
       <h2>자유롭게 쓰기 ✨</h2>
-      <p class="muted">오늘 친구 3명을 다 쓰면 열려요. 더 하고 싶은 말이 있는 친구에게 언제든 써요.</p>
+      <p class="muted">오늘 친구 5명을 다 쓰면 열려요. 더 하고 싶은 말이 있는 친구에게 언제든 써요.</p>
       <div id="freeBox"></div>
     </div>
   </div>
@@ -134,9 +134,10 @@ const MSG_COL = "closing104", DONE_COL = "closing104done";
 const ROSTER = [[1,"고범서"],[2,"김시아"],[3,"김예준"],[4,"김윤우"],[5,"김현민"],[6,"박선예"],[7,"박수아"],[9,"박은성"],[10,"박주형"],[11,"송예원"],[12,"신소율"],[13,"이가영"],[14,"이서후"],[15,"이지아"],[16,"이태현"],[17,"이향"],[19,"장재훈"],[20,"전주아"],[21,"정환희"],[22,"최연우"],[23,"최효린"],[24,"한나은"],[25,"한승수"],[26,"한정우"],[27,"한지호"],[28,"황정연"]];
 const NAME = Object.fromEntries(ROSTER);
 const NUMS = ROSTER.map(r => r[0]);
-// 번호 순서 쓰기 날짜 (월~목). 1월 1일부터는 자유 쓰기 기간
-const DAYS = ["2026-12-28","2026-12-29","2026-12-30","2026-12-31"];
-const DAY_LABEL = ["월요일 (12월 28일)","화요일 (12월 29일)","수요일 (12월 30일)","목요일 (12월 31일)"];
+// 번호 순서 쓰기 날짜: 하루 5명씩 5일 = 25명 전원. 1월 1~3일은 쉬는 날
+const DAYS = ["2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-04"];
+const DAY_LABEL = ["월요일 (12월 28일)","화요일 (12월 29일)","수요일 (12월 30일)","목요일 (12월 31일)","월요일 (1월 4일)"];
+const PER = 5, ND = DAYS.length, TOTAL = PER * ND;
 const COLORS = { sun:"#FFE9A3", sky:"#CFE6F5", mint:"#CDEFD9", peach:"#FFD6C7", lilac:"#E3D9F7" };
 const STICKERS = ["🌟","💛","🍀","🎉","🚆","😆","👍","🌈"];
 const HINTS = ["이 친구와 같이 했던 일 중에 기억나는 것","이 친구의 좋은 점, 멋졌던 모습","이 친구에게 고마웠던 순간","2학년이 되는 친구에게 하고 싶은 말"];
@@ -150,20 +151,22 @@ function kstDate() {
   return d.toISOString().slice(0, 10);
 }
 function dayIndex() {
-  const t = params.get("day"); // 테스트용 ?day=0~4
-  if (t !== null && /^[0-4]$/.test(t)) return +t;
+  const t = params.get("day"); // 테스트용 ?day=0~5
+  if (t !== null && /^[0-5]$/.test(t)) return +t;
   const today = kstDate();
   if (today < DAYS[0]) return 0;
   const i = DAYS.indexOf(today);
-  return i >= 0 ? i : 4;
+  if (i >= 0) return i;
+  if (today > DAYS[ND - 1]) return ND;   // 1월 5일 이후: 모두 자유
+  return -1;                             // 1월 1~3일 쉬는 날
 }
 // 내 번호 다음 친구들 (8번·18번 건너뛰고, 끝번호 다음은 1번)
 function orderAfter(n) {
   const i = NUMS.indexOf(n);
   return Array.from({length: NUMS.length - 1}, (_, k) => NUMS[(i + 1 + k) % NUMS.length]);
 }
-function assignedFor(n, d) { return orderAfter(n).slice(d * 3, d * 3 + 3); }
-function allAssigned(n) { return orderAfter(n).slice(0, 12); }
+function assignedFor(n, d) { return orderAfter(n).slice(d * PER, d * PER + PER); }
+function allAssigned(n) { return orderAfter(n).slice(0, TOTAL); }
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2200); }
 
 function initDb() {
@@ -224,22 +227,25 @@ function renderHome() {
   const d = dayIndex();
   const mine = allAssigned(me);
   const cnt = mine.filter(t => done[t]).length;
-  $("#progBar").style.width = (cnt / 12 * 100) + "%";
-  $("#progText").textContent = `번호 순서 친구 12명 중 ${cnt}명에게 썼어요`;
+  $("#progBar").style.width = (cnt / TOTAL * 100) + "%";
+  $("#progText").textContent = `반 친구 ${TOTAL}명 중 ${cnt}명에게 썼어요`;
   const list = $("#todayList"); list.innerHTML = "";
   const late = $("#lateBox"); late.innerHTML = "";
   let todayDone = true;
-  if (d < 4) {
-    $("#dayLabel").textContent = `오늘은 ${DAY_LABEL[d]} · 오늘 쓸 친구 3명`;
+  if (d >= 0 && d < ND) {
+    $("#dayLabel").textContent = `오늘은 ${DAY_LABEL[d]} · 오늘 쓸 친구 ${PER}명`;
     const today = assignedFor(me, d);
     today.forEach(t => list.append(friendRow(t)));
     todayDone = today.every(t => done[t]);
-    if (todayDone) { const c = document.createElement("div"); c.className = "celebrate"; c.textContent = "🎉 오늘 3명 완료! 자유롭게 쓰기가 열렸어요"; list.append(c); }
+    if (todayDone) { const c = document.createElement("div"); c.className = "celebrate"; c.textContent = `🎉 오늘 ${PER}명 완료! 자유롭게 쓰기가 열렸어요`; list.append(c); }
+  } else if (d < 0) {
+    $("#dayLabel").textContent = "오늘은 쉬는 날이에요 · 밀린 친구가 있으면 써도 돼요. 다음 순서는 1월 4일!";
   } else {
     $("#dayLabel").textContent = "번호 순서 쓰기는 끝났어요 · 이제 자유롭게 써요";
   }
   const missed = [];
-  for (let k = 0; k < Math.min(d, 4); k++) assignedFor(me, k).forEach(t => { if (!done[t]) missed.push(t); });
+  const past = d < 0 ? ND - 1 : Math.min(d, ND);
+  for (let k = 0; k < past; k++) assignedFor(me, k).forEach(t => { if (!done[t]) missed.push(t); });
   if (missed.length) {
     const h = document.createElement("p"); h.className = "muted"; h.style.marginTop = "14px"; h.textContent = "아직 못 쓴 친구 (지난 날짜)";
     late.append(h);
@@ -251,19 +257,19 @@ function renderHome() {
 }
 function renderFree(open) {
   const box = $("#freeBox"); box.innerHTML = "";
-  if (!open) { box.innerHTML = '<div class="lock">🔒 오늘 쓸 친구 3명을 먼저 써 주세요</div>'; return; }
+  if (!open) { box.innerHTML = `<div class="lock">🔒 오늘 쓸 친구 ${PER}명을 먼저 써 주세요</div>`; return; }
   const mineSet = new Set(allAssigned(me));
   const g = document.createElement("div"); g.className = "grid";
   ROSTER.filter(([n]) => n !== me).forEach(([n, nm]) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "num" + (done[n] ? " done" : "");
-    const status = done[n] ? "✓ 썼어요" : (mineSet.has(n) ? "순서 친구" : "");
+    const status = done[n] ? "✓ 썼어요" : "아직";
     b.innerHTML = `${nm}<small>${status || "&nbsp;"}</small>`;
     b.onclick = () => openWrite(n, mineSet.has(n) && !done[n] ? "assigned" : "free");
     g.append(b);
   });
   box.append(g);
   const p = document.createElement("p"); p.className = "muted"; p.style.marginTop = "10px";
-  p.textContent = "이미 쓴 친구에게 한 장 더 써도 괜찮아요.";
+  p.textContent = "아직 안 쓴 친구에게 미리 써도 되고, 이미 쓴 친구에게 한 장 더 써도 괜찮아요. 미리 쓴 친구는 그날 순서에서 ✓로 표시돼요.";
   box.append(p);
 }
 
